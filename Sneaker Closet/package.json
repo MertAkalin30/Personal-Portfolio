@@ -1,0 +1,42 @@
+{
+  "name": "sneaker-closet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "photos": "node tools/collection-photos.mjs",
+    "room": "node tools/room.mjs",
+    "jerseys": "node tools/jerseys.mjs",
+    "cabinet": "node tools/cabinet.mjs",
+    "resume": "node tools/resume.mjs",
+    "textures": "node tools/textures.mjs",
+    "wallpaper": "node tools/wallpaper.mjs",
+    "engravings": "node tools/engravings.mjs",
+    "photos:rare-air": "node tools/photos.mjs",
+    "model": "node experiments/procedural/tools/model.mjs",
+    "test": "node tools/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "~0.182.0",
+    "delaunator": "^5.1.0",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.56.0",
+    "pngjs": "^7.0.0",
+    "three": "~0.182.0",
+    "three-mesh-bvh": "^0.9.18",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0"
+  }
+}

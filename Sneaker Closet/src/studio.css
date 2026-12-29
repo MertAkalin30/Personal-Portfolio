@@ -1,0 +1,681 @@
+.showroom {
+  overflow: clip;
+}
+.architecture {
+  background: #090909;
+  perspective: 105vw;
+}
+.world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  --depth: min(10vw, 16dvh);
+  --corner: calc(var(--case-width) * 0.5 + 10vw);
+  --gallery-width: min(58vw, 99dvh);
+  --gallery-right: calc(50% + var(--case-width) / 2 + 12vw);
+  --power: 1;
+  --ambient: 1;
+}
+.backdrop,
+.corner,
+.ground,
+.case-side,
+.case-top,
+.wall-light,
+.bounce,
+.mirror,
+.ground-shadow {
+  position: absolute;
+  pointer-events: none;
+}
+.backdrop,
+.corner {
+  height: 175dvh;
+  bottom: var(--ground);
+  background: #292927;
+  overflow: hidden;
+}
+.backdrop {
+  right: calc(50% - var(--corner));
+  width: 260vw;
+  transform: translateZ(calc(-1 * var(--depth)));
+  box-shadow:
+    inset -4vw 0 7vw #0009,
+    inset 0 -2vh 5vh #000b;
+  background:
+    linear-gradient(0deg, #0c0b0a 0%, transparent 12%, #04040599 84%),
+    radial-gradient(ellipse 57% 47% at 51% 60%, #494540, #1b1a19 78%);
+}
+.backdrop:before,
+.corner:before,
+.ground:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 156 156' width='156' height='156' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' opacity='.88' d='M0 0h156v156H0z'/%3E%3C/svg%3E");
+  opacity: 0.155;
+  mix-blend-mode: soft-light;
+}
+.backdrop:after,
+.corner:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3dvh;
+  background: linear-gradient(#000, #2e2d2a 8%, #131313 20%, #080808);
+}
+.wall-light {
+  width: 116vw;
+  height: 160dvh;
+  bottom: -22dvh;
+  right: calc(var(--corner) - 58vw);
+  opacity: var(--power);
+  background: radial-gradient(ellipse 48% 46% at 50% 48%, #ffe4b975, #ffdfae21 55%, transparent);
+}
+.panelling {
+  right: calc(var(--corner) - var(--case-width) / 2 - 8vw);
+  width: calc(var(--case-width) + 16vw);
+  top: 0;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #090704 0 3px,
+      #e0af7c33 4px,
+      transparent 6px,
+      #0002 calc(100% / 9)
+    ),
+    linear-gradient(0deg, #08050599, #190f0661 42%, #070605e8 78%),
+    url('/studio/walnut.webp') center bottom / 100% 76% repeat-y;
+
+  box-shadow:
+    0 0 1vw #0008,
+    inset 1px 0 #ffffff24,
+    inset -2px 0 #000;
+  opacity: 0.84;
+}
+.corner {
+  left: calc(50% + var(--corner));
+  width: 180vw;
+  transform-origin: left;
+  backface-visibility: hidden;
+  transform: translateZ(calc(-1 * var(--depth))) rotateY(-90deg);
+  background:
+    linear-gradient(90deg, #080808d9, #12121200 28.8vw, #070707 108vw),
+    repeating-linear-gradient(90deg, #0008 0 3px, #ffffff08 4px, transparent 5px 28vw),
+    radial-gradient(ellipse 55.8vw 80% at 10.8vw 60%, #252832, #0c0c11);
+}
+.ground {
+  --middle: 50%;
+  width: 300vw;
+  left: -100vw;
+  top: calc(100% - var(--ground));
+  height: calc(var(--lens) * 1.95);
+  transform-origin: 50% 0;
+  transform: translateZ(calc(-1 * var(--depth))) rotateX(90deg);
+  background:
+    linear-gradient(#080808, transparent 8%, #02020294 62%, #090909 94%),
+    repeating-linear-gradient(90deg, #0006 0 2px, #ffffff07 3px, transparent 4px 36vw),
+    repeating-linear-gradient(#0004 0 3px, #ffffff06 4px, transparent 6px 36vw), #222223;
+  overflow: hidden;
+}
+.ground:before {
+  opacity: 0.38;
+}
+.ground:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--middle) + var(--corner) - 14vw),
+    #050505c2 calc(var(--middle) + var(--corner)),
+    #080808
+  );
+}
+.bounce {
+  top: -38vw;
+  left: calc(var(--middle) - 57vw);
+  width: 114vw;
+  height: 138vw;
+  opacity: var(--power);
+  background: radial-gradient(ellipse 47% 45% at center, #ffe4b62e, transparent);
+}
+.ground-shadow {
+  left: var(--middle);
+  top: 0;
+  width: calc(var(--case-width) * 1.24);
+  height: calc(var(--depth) * 2.8);
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 55% at 48% 28%, #000 55%, transparent);
+}
+.mirror {
+  top: var(--depth);
+  left: calc(var(--middle) - var(--case-width) / 2);
+  width: var(--case-width);
+  height: calc(var(--case-height) * 1.72);
+  mask-image: linear-gradient(#000, transparent 91%);
+  opacity: calc(var(--power) * 0.135);
+  background: linear-gradient(
+    transparent 0% 33%,
+    #ffe4bf75 34%,
+    transparent 36% 66%,
+    #fff7de66 68%,
+    transparent 70%
+  );
+  filter: blur(12px);
+}
+.mirror span {
+  display: inline-block;
+  width: 50%;
+  height: 36%;
+  transform: scaleY(-1);
+  background-position: center;
+  background-size: 75% 72%;
+  background-repeat: no-repeat;
+}
+.case-side {
+  left: calc(50% - var(--case-width) / 2);
+  bottom: var(--ground);
+  height: var(--case-height);
+  width: var(--depth);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, #242423, #161615 9%, #0e0e0e);
+  box-shadow: inset 1px 0 #ffffff23;
+}
+.case-top {
+  top: calc(100% - var(--ground) - var(--case-height));
+  left: calc(50% - var(--case-width) / 2);
+  width: var(--case-width);
+  height: var(--depth);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: #252424;
+}
+.cabinet {
+  transform: translateX(-50%) translateZ(0.1px);
+}
+.architecture:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 75% at 55% 46%,
+    transparent 36%,
+    #02020330 68%,
+    #000a 99%
+  );
+}
+.explore,
+.explore:is(:hover, :active) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  transform: none;
+}
+.cabinet:has(.explore:is(:hover, :focus-visible)) .sneaker {
+  filter: brightness(1.08);
+}
+.explore:focus-visible {
+  outline: 2px solid #fff9;
+}
+.backdrop,
+.ground {
+  opacity: var(--ambient);
+}
+@media (orientation: portrait) {
+  .showroom {
+    --corner: 69vw;
+  }
+}
+.landscape,
+.basket,
+.rug {
+  display: none;
+}
+.gallery,
+.workspace {
+  position: absolute;
+  opacity: var(--room);
+  right: var(--gallery-right);
+  width: var(--gallery-width);
+}
+.gallery {
+  bottom: calc(var(--ground) + 52dvh);
+  transform: translateZ(calc(2vw - var(--depth)));
+  display: flex;
+  justify-content: space-between;
+}
+.mount {
+  position: relative;
+  /* A wall of more than three frames hangs them smaller. */
+  width: calc(90% / max(3, var(--frames, 3)));
+  aspect-ratio: 0.72;
+  background: linear-gradient(110deg, #46413a, #111 16%, #070707 83%, #423c34);
+  box-shadow:
+    0 1.2vw 1.5vw #000b,
+    0 0.2vw 0.35vw #000,
+    inset 0 0.14vw 0.1vw #978977;
+}
+.mount:before,
+.mount:after,
+.mount i {
+  content: '';
+  position: absolute;
+}
+.mount:before {
+  inset: -39% -29% -20%;
+  background: radial-gradient(ellipse 50% 35% at 50% 35%, #ffdea593, transparent);
+  opacity: var(--power);
+}
+.mount i {
+  top: -9%;
+  left: 25%;
+  width: 50%;
+  height: 2%;
+  background: linear-gradient(#79694e, #211d17 36% 76%, #fff2c8 81%);
+  box-shadow:
+    0 0.4vw 0.7vw #ffd28080,
+    0 -0.4vw 0.5vw #0008;
+  opacity: var(--power);
+}
+.jersey {
+  position: absolute;
+  inset: 4% 5%;
+  background: #19191a;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.14vw #060606,
+    inset 0 0 2vw #000;
+}
+.jersey img {
+  position: absolute;
+  width: 276%;
+  max-width: none;
+  opacity: var(--power);
+  top: 50%;
+  transform: translateY(-50%);
+  filter: brightness(0.86) drop-shadow(0.3vw 0.9vw 0.76vw #0009);
+}
+.mount:after {
+  inset: 4% 5%;
+  background:
+    linear-gradient(125deg, #fff2, transparent 35%, #fff1 36%, transparent 46%),
+    linear-gradient(#ffdfac13, transparent 30%, #03040546);
+  box-shadow: inset 0 0.4vw 0.7vw #000b;
+}
+
+@media (orientation: portrait) {
+  .gallery {
+    width: min(104vw, 52dvh);
+    bottom: calc(var(--ground) + var(--case-height) + 7dvh);
+    right: 50%;
+    transform: translateX(50%) translateZ(calc(-1 * var(--depth) + 1vw));
+  }
+}
+
+.world {
+  will-change: transform;
+}
+.tier,
+.jersey img,
+.wall-light,
+.mount:before {
+  will-change: transform, opacity;
+}
+.backdrop,
+.ground {
+  will-change: opacity;
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 13/10) {
+  .world {
+    --gallery-right: calc(50% + 48vw);
+  }
+}
+.workspace {
+  top: calc(100% - var(--ground) - 20dvh);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.desk,
+.fascia,
+.workspace:before,
+.desk:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.workspace:before {
+  transform: translateZ(calc(1px - var(--depth)));
+  height: 17dvh;
+  background: linear-gradient(#000d, transparent);
+  filter: blur(1.5vw);
+}
+.desk {
+  height: calc(var(--depth) + 7vw);
+  transform-origin: top;
+  transform: translateZ(calc(-1 * var(--depth))) rotateX(90deg);
+  background:
+    linear-gradient(#080503ce, transparent 55%, #13080244),
+    radial-gradient(ellipse 60% 105%, #eeb67877, #12080299),
+    url('/studio/walnut.webp') center/cover;
+}
+.desk:after {
+  background: radial-gradient(ellipse 14% 31% at 50% 66%, #090607 51%, transparent 100%);
+}
+.fascia {
+  transform: translateZ(7vw);
+  height: min(1.35vw, 2.4dvh);
+  background:
+    linear-gradient(90deg, #170f0cc9, #321e1080, #140b06cc),
+    url('/studio/walnut.webp') center/cover;
+  box-shadow:
+    inset 0 2px #ffd39747,
+    inset 0 -5px 5px #0007;
+}
+.object-link {
+  position: absolute;
+  pointer-events: auto;
+}
+.story {
+  inset: 0;
+}
+.monitor {
+  width: 45%;
+  left: 27.5%;
+  bottom: 0;
+  aspect-ratio: 1.45;
+  transform: translateZ(1vw);
+}
+.monitor-panel {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.65% / 1.15%;
+  background: #090909;
+  box-shadow:
+    0 0 0 1px #080706,
+    0 -1px #98795d65,
+    -2px 1px #1b1815,
+    0 0.32vw 0.8vw #0008;
+}
+.monitor-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: #050608;
+  opacity: 0.3;
+}
+.monitor-panel::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  background: linear-gradient(145deg, #f4cca310, transparent 53%);
+}
+.monitor-stem {
+  position: absolute;
+  inset: 81.6% 46.7% 3%;
+  background: linear-gradient(90deg, #151311, #3d3832 18%, #282522 72%, #100e0d);
+  box-shadow: inset 0 0.45vw 0.45vw #000b;
+}
+.monitor-foot {
+  position: absolute;
+  inset: auto 33% 0;
+  height: 6.5%;
+  background: linear-gradient(#181614, #484039 75%, #171411 80%);
+  clip-path: polygon(11% 0, 89% 0, 100% 82%, 100% 100%, 0 100%, 0 82%);
+}
+.mount {
+  transition: filter 0.35s ease;
+}
+.mount:has(.story:is(:hover, :focus-visible)) {
+  filter: brightness(1.13);
+}
+:is(.object-link, .board-badges a) > .label {
+  position: absolute;
+  top: calc(100% + 1vw);
+  left: 50%;
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  transition:
+    opacity 0.24s,
+    transform 0.3s;
+  pointer-events: none;
+  font-size: clamp(18px, 1.62vw, 35px);
+  white-space: nowrap;
+  padding: 0.43em 1em;
+  border-radius: 2em;
+  background: #101010eb;
+  border: 1px solid #ffffff45;
+}
+:is(.object-link, .board-badges a):is(:hover, :focus-visible) > .label {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+@media (orientation: portrait) {
+  .workspace {
+    display: none;
+  }
+}
+/* The cabinet photograph is 1750 x 899. Keep the interactive shelves in
+   the same plane as the walnut wall, with individual lights above the shoes. */
+@media (min-width: 960px) and (min-height: 540px) and (orientation: landscape) {
+  .showroom {
+    --case-height: 72.5dvh;
+    --case-width: 60dvh;
+  }
+  /* The wall is laid out by height, from the corner outward. The camera fits
+     its full length to the screen. */
+  .world {
+    --depth: 0px;
+    --corner: calc(var(--case-width) / 2 + 8dvh);
+    --landscape-width: 92dvh;
+    --landscape-right: calc(50% + var(--case-width) / 2 + 9dvh);
+    --gallery-width: 88dvh;
+    --gallery-right: calc(var(--landscape-right) + var(--landscape-width) + 14dvh);
+  }
+  .case-side,
+  .case-top,
+  .panelling {
+    display: none;
+  }
+  .backdrop {
+    background:
+      linear-gradient(#080809 21%, #18120ea8 40%, #1914107a 70%, #090706c4),
+      repeating-linear-gradient(90deg, #000b 0 2px, #ffffff08 3px, transparent 4px 27dvh),
+      url('/studio/walnut.webp') right bottom/171dvh 132dvh;
+  }
+  .cabinet {
+    bottom: calc(var(--ground) + 9.1dvh);
+  }
+  .sneaker {
+    max-height: 16.6dvh;
+  }
+  .mirror,
+  .ground-shadow {
+    opacity: 0.05;
+  }
+  .world .mount:before {
+    opacity: calc(0.72 * var(--power));
+  }
+  .gallery {
+    bottom: calc(var(--ground) + 56dvh);
+  }
+  .mount {
+    background: linear-gradient(110deg, #514537, #141210 20%, #12100e 77%, #44382c);
+  }
+  .jersey {
+    background: linear-gradient(#69533b, #272019 30%, #191613);
+  }
+  .world .wall-light {
+    display: none;
+  }
+  .world .cove {
+    height: 1px;
+    z-index: 2;
+  }
+  .world .ceiling {
+    z-index: 1;
+  }
+  .world .corner:before {
+    opacity: calc(0.12 * var(--output));
+  }
+  .desk:after {
+    background: radial-gradient(ellipse 17% 32% at 50% 14%, #070504e6 36%, transparent);
+  }
+}
+
+/* The framed photograph and the ball basket fill the wall between the jerseys
+   and the sneakers. */
+@media (min-width: 960px) and (min-height: 540px) and (orientation: landscape) {
+  .landscape,
+  .basket {
+    display: block;
+    position: absolute;
+    right: var(--landscape-right);
+    opacity: var(--room);
+  }
+  .landscape {
+    width: var(--landscape-width);
+    aspect-ratio: 1.88;
+    bottom: calc(var(--ground) + 37dvh);
+    padding: 1.1dvh;
+    transform: translateZ(1vw) perspective(120vw) rotateY(calc(var(--tilt-x, 0) * 1.6deg))
+      rotateX(calc(var(--tilt-y, 0) * -1.2deg));
+    background: linear-gradient(110deg, #35302b, #121110 12%, #0b0a0a 88%, #2b2723);
+    box-shadow:
+      0 1.6dvh 2.6dvh #000b,
+      0 0.3dvh 0.6dvh #000,
+      inset 0 1px #ffffff26;
+    transition: filter 0.25s;
+  }
+  .print {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+  .print img {
+    display: block;
+    /* Drawn at twice its size in the room, so it stays sharp up close. */
+    width: 200%;
+    height: 200%;
+    max-width: none;
+    object-fit: cover;
+    filter: brightness(calc(0.3 + 0.64 * var(--power)));
+    transform-origin: 0 0;
+    transform: translate(-0.5%, -0.5%) scale(0.51)
+      translate(calc(var(--tilt-x, 0) * -0.9%), calc(var(--tilt-y, 0) * -0.7%));
+    will-change: transform;
+    transition: filter 0.25s;
+  }
+  /* Two pools of light from the lamps above, and the inner edge of the frame. */
+  .print:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 24% 42% at 28% 0, #ffe2b414, transparent),
+      radial-gradient(ellipse 24% 42% at 72% 0, #ffe2b414, transparent);
+    box-shadow: inset 0 0.5dvh 1.3dvh #000c;
+    opacity: var(--power);
+  }
+  .landscape:before {
+    content: '';
+    position: absolute;
+    inset: -20% 0 auto;
+    height: 34%;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 26% 60% at 28% 62%, #ffdea54d, transparent),
+      radial-gradient(ellipse 26% 60% at 72% 62%, #ffdea54d, transparent);
+    opacity: var(--power);
+    z-index: -1;
+  }
+  .landscape > i {
+    position: absolute;
+    top: -4.2dvh;
+    left: 20%;
+    width: 16%;
+    height: 0.75dvh;
+    border-radius: 1px;
+    background: linear-gradient(#3b352c, #15120f 40% 70%, #fff0c6 80%);
+    box-shadow: 0 0.4dvh 0.8dvh #ffd28066;
+    opacity: calc(var(--power) * 0.85);
+    transition: filter 0.25s;
+  }
+  .landscape > i:nth-child(2) {
+    left: 64%;
+  }
+  .vista {
+    inset: 0;
+  }
+  :is(.landscape:has(.vista:is(:hover, :focus-visible)), [data-page='nature'] .landscape)
+    .print
+    img {
+    filter: none;
+  }
+  .landscape:has(.vista:is(:hover, :focus-visible)) > i {
+    filter: brightness(1.35);
+  }
+  /* The side wall and the floor end where no view reaches. */
+  .corner {
+    width: 90vw;
+  }
+  .ground {
+    --middle: 300vw;
+    left: -250vw;
+    width: 400vw;
+  }
+  .basket {
+    width: 45dvh;
+    bottom: calc(var(--ground) - 0.4dvh);
+    transform: translateZ(2vw);
+    pointer-events: none;
+    filter: brightness(calc(0.35 + 0.62 * var(--power)));
+  }
+  .basket img {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+  /* Shadow on the wall behind and on the floor beneath. */
+  .basket:before {
+    content: '';
+    position: absolute;
+    inset: 8% -5% -5%;
+    background:
+      radial-gradient(ellipse 50% 9% at 50% 93%, #000d 40%, transparent),
+      radial-gradient(ellipse 52% 60% at 47% 60%, #0009, transparent);
+  }
+  /* The rug lies on the floor plane itself, so the camera gives it its
+     perspective. */
+  .rug {
+    display: block;
+    position: absolute;
+    left: calc(var(--middle) - 197dvh);
+    top: 19dvh;
+    width: 128dvh;
+    height: 50dvh;
+    /* Light falls off toward the ends. The wool sits on the floor in a tight
+       contact shadow with a softer one spreading toward the viewer. */
+    background:
+      radial-gradient(ellipse 72% 95% at 56% 30%, transparent 40%, #0007),
+      url('/studio/rug.webp') center/100% 100%;
+    border-radius: 0.4dvh;
+    box-shadow:
+      0 0 0 0.2dvh #06203c,
+      0 0.5dvh 0.7dvh 0.2dvh #000,
+      0 1.8dvh 3dvh 0.6dvh #000c,
+      0 0 6dvh 1dvh #0008;
+    filter: brightness(calc(0.3 + 0.42 * var(--power)));
+  }
+}

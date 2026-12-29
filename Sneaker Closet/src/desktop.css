@@ -1,0 +1,803 @@
+/* The computer on the desk. The wallpaper covers the panel. The desktop itself
+   has the size of the view, which the panel fills once the camera arrives. */
+.desk-wallpaper,
+.desktop {
+  position: absolute;
+  transform-origin: 0 0;
+  /* Draws at full size even while the monitor is far away. */
+  will-change: transform;
+}
+.desk-wallpaper {
+  top: 0;
+  left: 0;
+  width: calc(100% * var(--zoom, 1));
+  height: calc(100% * var(--zoom, 1));
+  max-width: none;
+  object-fit: cover;
+  transform: scale(calc(1 / var(--zoom, 1)));
+}
+.desktop {
+  --bar: 56px;
+  --head: clamp(56px, 9dvh, 110px);
+  /* The profile and the wallpaper around it. Desktop.tsx keeps windows clear. */
+  --side: clamp(320px, 30vw, 480px);
+  --edge: max(22px, 1.8vw);
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100dvh;
+  transform: scale(calc(1 / var(--zoom, 1))) translate(-50%, -50%);
+  color: #f1f4fa;
+  font-size: 14px;
+}
+.desktop :is(h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.desktop button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+.desktop button:active {
+  transform: none;
+}
+.desktop :is(a, button):focus-visible {
+  outline: 2px solid #8fbce8;
+  outline-offset: 2px;
+}
+
+.desk-icons {
+  position: absolute;
+  top: calc(var(--head) + 18px);
+  left: var(--edge);
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+.desktop .desk-icons button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  width: 112px;
+  min-height: 116px;
+  padding: 12px 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px #000c;
+  touch-action: none;
+  cursor: default;
+  transition: background 0.15s;
+}
+.desk-icons img {
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 3px 7px #0008);
+  transition: scale 0.16s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.desk-icons button:active img {
+  scale: 0.94;
+}
+.desktop .desk-icons button:hover {
+  background: #ffffff14;
+}
+.desktop .desk-icons button[data-selected] {
+  background: #2774ae59;
+  box-shadow: inset 0 0 0 1px #8bb8e85c;
+}
+
+/* The profile, beside the space for windows. */
+.desk-profile {
+  position: absolute;
+  top: calc(var(--head) + 18px);
+  right: var(--edge);
+  display: flex;
+  width: var(--side);
+  max-height: calc(100% - var(--head) - var(--bar) - 36px);
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  outline: 0;
+  background: linear-gradient(165deg, #101a2bc7, #0a101bd6);
+  box-shadow: 0 18px 44px #0005;
+  transition: border-color 0.5s;
+}
+.desk-profile:is([data-current], :focus-visible) {
+  border-color: #5b9bd580;
+}
+.desk-profile > div {
+  flex: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff40 transparent;
+  padding: clamp(26px, 4.4dvh, 46px) clamp(26px, 2.5vw, 42px);
+  user-select: text;
+}
+.desktop .desk-profile h2 {
+  font:
+    500 clamp(38px, 3.4vw, 54px) / 1 'Cormorant Garamond Variable',
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  color: #f7f4ee;
+}
+.desk-profile p {
+  margin-top: 1.15em;
+  font-size: clamp(14.5px, 1.08vw, 16.5px);
+  line-height: 1.72;
+  color: #c3cbd8;
+}
+.desk-profile .studies {
+  margin: 10px 0 clamp(22px, 3.4dvh, 34px);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+  color: #8bb8e8;
+}
+.desktop .desk-profile h3 {
+  margin-top: clamp(24px, 3.6dvh, 36px);
+  padding-top: clamp(20px, 3dvh, 30px);
+  border-top: 1px solid #ffffff1c;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #8bb8e8;
+}
+.desk-profile dl > div {
+  padding: 14px 0;
+}
+.desk-profile dl > div + div {
+  border-top: 1px solid #ffffff12;
+}
+.desk-profile dl > :last-child {
+  padding-bottom: 0;
+}
+.desk-profile dt {
+  font-size: clamp(14.5px, 1.08vw, 16.5px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #eef2f8;
+}
+.desk-profile dd {
+  margin-top: 2px;
+  text-wrap: pretty;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #aab5c5;
+}
+
+.taskbar {
+  position: absolute;
+  z-index: 1000;
+  inset: auto 0 0;
+  height: var(--bar);
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+/* The bar runs on to the edges of the panel, past those of the view. */
+.taskbar:before {
+  content: '';
+  position: absolute;
+  inset: 0 -60vw -60vh;
+  background: #0b1220eb;
+  border-top: 1px solid #ffffff17;
+}
+.taskbar > * {
+  position: relative;
+  grid-area: 1/1;
+}
+.tasks {
+  display: flex;
+  gap: 6px;
+}
+.desktop .tasks button {
+  position: relative;
+  width: 46px;
+  height: 44px;
+  border-radius: 7px;
+  transition: background 0.18s;
+}
+.desktop .tasks button:hover {
+  background: #ffffff17;
+}
+.desktop .tasks button[aria-pressed='true'] {
+  background: #ffffff21;
+}
+.tasks img {
+  width: 28px;
+  height: 28px;
+  transition: scale 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.tasks button:active img {
+  scale: 0.84;
+}
+.tasks button:after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: #8b929f;
+  transform: scaleX(0);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 0.7, 0.25, 1),
+    background 0.2s;
+}
+.tasks button[data-running]:after {
+  transform: scaleX(0.36);
+}
+.tasks button[aria-pressed='true']:after {
+  background: #5ea6e0;
+  transform: none;
+}
+.desk-clock {
+  justify-self: end;
+  display: grid;
+  margin-right: max(18px, 1.4vw);
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.42;
+  font-variant-numeric: tabular-nums;
+}
+.desk-clock span + span {
+  color: #aeb6c5;
+}
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  background: #11151d;
+  box-shadow:
+    0 0 0 1px #ffffff1c,
+    0 14px 34px #0007;
+  transition:
+    transform 0.34s cubic-bezier(0.2, 0.8, 0.25, 1),
+    opacity 0.24s,
+    box-shadow 0.2s,
+    visibility 0s;
+}
+.window[data-front] {
+  box-shadow:
+    0 0 0 1px #ffffff2b,
+    0 26px 64px #000b;
+}
+.window[data-full] {
+  inset: var(--head) calc(var(--side) + 2 * var(--edge)) var(--bar) 0;
+  border-radius: 0;
+}
+.desktop[data-small] .window {
+  right: 0;
+}
+.window[data-state='minimized'] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--away-x), var(--away-y)) scale(0.08);
+  transition:
+    transform 0.3s cubic-bezier(0.5, 0, 0.7, 0.4),
+    opacity 0.2s 0.1s,
+    visibility 0s 0.3s;
+}
+.window:is([data-state='new'], [data-state='closed']) {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95);
+  transition:
+    transform 0.18s ease-in,
+    opacity 0.17s,
+    visibility 0s 0.18s;
+}
+.window-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding-left: 14px;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 13px;
+  font-weight: 600;
+  color: #929aa9;
+  touch-action: none;
+  cursor: default;
+}
+[data-front] .window-bar {
+  color: #e9edf5;
+}
+.window-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.desktop .window-bar button {
+  width: 46px;
+  height: 100%;
+  transition: background 0.15s;
+}
+.desktop .window-bar button:hover {
+  background: #ffffff1a;
+}
+.desktop .window-bar .window-close {
+  border-top-right-radius: 10px;
+}
+.desktop .window-bar .window-close:hover {
+  background: #c9372c;
+}
+[data-full] .window-bar .window-close {
+  border-radius: 0;
+}
+.window-bar :is(button):focus-visible {
+  outline-offset: -3px;
+}
+.window-bar svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.window-edge {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+.window-edge:is([data-edge='n'], [data-edge='s']) {
+  inset: -5px 10px auto;
+  height: 9px;
+  cursor: ns-resize;
+}
+.window-edge:is([data-edge='w'], [data-edge='e']) {
+  inset: 10px auto 10px -5px;
+  width: 9px;
+  cursor: ew-resize;
+}
+.window-edge[data-edge='s'] {
+  inset: auto 10px -5px;
+}
+.window-edge[data-edge='e'] {
+  inset: 10px -5px 10px auto;
+}
+.window-edge:is([data-edge='nw'], [data-edge='ne'], [data-edge='sw'], [data-edge='se']) {
+  width: 16px;
+  height: 16px;
+}
+.window-edge[data-edge^='n'] {
+  top: -5px;
+}
+.window-edge[data-edge^='s'] {
+  bottom: -5px;
+}
+.window-edge[data-edge$='w'] {
+  left: -5px;
+}
+.window-edge[data-edge$='e'] {
+  right: -5px;
+}
+.window-edge[data-edge='nw'],
+.window-edge[data-edge='se'] {
+  cursor: nwse-resize;
+}
+.window-edge[data-edge='ne'],
+.window-edge[data-edge='sw'] {
+  cursor: nesw-resize;
+}
+
+.window-body {
+  flex: 1;
+  min-height: 0;
+  container: frame / size;
+  border-radius: 0 0 10px 10px;
+  overflow: clip;
+}
+[data-full] .window-body {
+  border-radius: 0;
+}
+/* The showcase: a list once there is more than one project, and the project. */
+.projects {
+  height: 100%;
+  display: grid;
+}
+.projects[data-many] {
+  grid-template-columns: 172px minmax(0, 1fr);
+}
+.desktop .project-list {
+  position: relative;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff40 transparent;
+  padding: 18px 12px;
+  border-right: 1px solid #ffffff12;
+  list-style: none;
+}
+.desktop .project-list button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  color: #9ba3b2;
+  transition:
+    color 0.2s,
+    background 0.25s;
+}
+.project-list li + li {
+  margin-top: 6px;
+}
+.project-list img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  object-position: 0 0;
+  border-radius: 5px;
+  opacity: 0.7;
+  transition: opacity 0.25s;
+}
+.desktop .project-list button:hover {
+  background: #ffffff0f;
+  color: #fff;
+}
+.desktop .project-list button[aria-current] {
+  background: #2774ae47;
+  color: #fff;
+}
+.project-list button:is(:hover, [aria-current]) img {
+  opacity: 1;
+}
+.project-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  container: stage / size;
+}
+.project {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding: 24px 28px 28px;
+  animation: project-in 0.45s cubic-bezier(0.22, 0.7, 0.25, 1);
+  user-select: text;
+}
+@keyframes project-in {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+}
+.project[data-away] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-22px);
+  animation: none;
+  transition:
+    opacity 0.22s,
+    transform 0.3s ease-in,
+    visibility 0s 0.3s;
+}
+.project-preview {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+.stills {
+  position: relative;
+  width: min(100cqw, 160cqh);
+  aspect-ratio: 1.6;
+  overflow: clip;
+  border-radius: 8px;
+  background: #0a0d13;
+  box-shadow: 0 0 0 1px #ffffff1f;
+}
+.stills > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stills img {
+  transform: translateX(calc(var(--side) * 100%));
+  transition: transform 0.5s cubic-bezier(0.22, 0.72, 0.18, 1);
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 26px;
+  margin-top: 6px;
+}
+.desktop .picks button {
+  padding: 9px 0 7px;
+  border-bottom: 2px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #9ba3b2;
+  transition:
+    color 0.2s,
+    border-color 0.25s;
+}
+.desktop .picks button:is(:hover, [aria-current]) {
+  color: #fff;
+}
+.desktop .picks button[aria-current] {
+  border-color: #5ea6e0;
+}
+.project-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px clamp(28px, 6cqw, 60px);
+  margin-top: 20px;
+}
+.desktop h2 {
+  outline: 0;
+  font-size: 27px;
+  font-weight: 640;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.project-text p {
+  text-wrap: pretty;
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #c0c7d3;
+}
+.project-text h3 {
+  /* On the line of the name beside it. */
+  padding-top: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #8bb8e8;
+}
+.project-text .tools {
+  color: #929baa;
+}
+/* Low windows put the text beside the preview. */
+@container stage (max-height: 500px) and (min-width: 600px) {
+  .project {
+    grid-template: 1fr auto auto 1fr / minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 0 28px;
+    padding: 22px 26px;
+  }
+  .project-preview {
+    grid-row: 2;
+    container-type: inline-size;
+  }
+  /* As wide as its column, or as the height of the window allows. */
+  .stills {
+    width: min(100cqw, (100cqh - 92px) * 1.6);
+  }
+  .picks {
+    grid-row: 3;
+  }
+  .project-text {
+    grid-area: 1 / 2 / 5 / 3;
+    grid-template-columns: none;
+    align-content: safe center;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff40 transparent;
+    margin: 0;
+  }
+  .project-text h3 {
+    padding: 0;
+  }
+}
+@container stage (max-height: 300px) and (min-width: 600px) {
+  .project {
+    padding-block: 12px 10px;
+  }
+  .stills {
+    width: min(100cqw, (100cqh - 66px) * 1.6);
+  }
+}
+/* Narrow ones scroll. */
+@container stage (max-width: 599px) {
+  .project {
+    display: block;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff40 transparent;
+    padding: 18px 18px 26px;
+  }
+  .project-preview {
+    container-type: inline-size;
+  }
+  .stills {
+    width: 100cqw;
+  }
+  .project-text {
+    display: block;
+  }
+  .project-text h3 {
+    margin-top: 12px;
+  }
+}
+@container frame (max-width: 720px) {
+  .projects[data-many] {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .desktop .project-list {
+    display: flex;
+    gap: 6px;
+    overflow: auto hidden;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid #ffffff12;
+  }
+  .project-list li + li {
+    margin: 0;
+  }
+  .desktop .project-list button {
+    grid-template-columns: 52px auto;
+    align-items: center;
+    padding: 6px 12px 6px 6px;
+    white-space: nowrap;
+  }
+}
+
+/* Phones. The showcase fills the space, and the icons sit in a row. */
+.desktop[data-small] .desk-icons {
+  grid-auto-flow: column;
+  gap: 6px;
+  left: 12px;
+}
+.desktop[data-small] .desk-icons button {
+  touch-action: auto;
+}
+@media (max-width: 759px) and (min-height: 510px) {
+  .desktop {
+    --side: calc(100% - 28px);
+    --edge: 14px;
+  }
+  .desk-profile {
+    top: calc(var(--head) + 146px);
+    max-height: calc(100% - var(--head) - var(--bar) - 160px);
+  }
+}
+/* Short laptop screens show the whole profile as well. */
+@media (max-height: 820px) {
+  .desk-profile > div {
+    padding-block: 22px 18px;
+  }
+  .desk-profile p {
+    margin-top: 0.85em;
+    line-height: 1.6;
+  }
+  .desk-profile .studies {
+    margin: 6px 0 16px;
+  }
+  .desktop .desk-profile h3 {
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+  .desk-profile dl > div {
+    padding-block: 8px;
+  }
+  .desk-profile dd {
+    line-height: 1.45;
+  }
+}
+@media (max-height: 690px) {
+  .desk-profile > div {
+    padding-block: 18px 14px;
+  }
+  .desk-profile p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .desk-profile .studies {
+    margin: 4px 0 12px;
+  }
+  .desktop .desk-profile h3 {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
+@media (max-height: 509px) {
+  .desktop {
+    --bar: 44px;
+    --side: max(320px, 50vw);
+  }
+  .desktop .tasks button {
+    height: 38px;
+  }
+  .desk-clock span + span {
+    display: none;
+  }
+}
+
+/* The monitor in the room. */
+.monitor {
+  position: absolute;
+  pointer-events: auto;
+}
+.monitor-link {
+  inset: 0;
+  z-index: 2;
+}
+[data-page='projects'] .monitor {
+  transform: translateZ(1vw);
+  transition: transform 0.4s;
+}
+main[data-page='projects']:after {
+  background: linear-gradient(#050609a6, transparent 12%);
+}
+.monitor-panel {
+  overflow: clip;
+}
+/* The room's vignette would darken the edges of the screen. */
+.architecture:after {
+  transition: opacity 0.6s;
+}
+[data-page='projects'] .architecture:after {
+  opacity: 0;
+}
+/* Glass: a soft window of room light across the corner, over everything. */
+.monitor-panel::after,
+.flat-monitor:after {
+  z-index: 2;
+  background:
+    linear-gradient(118deg, #ffe9cc12, #ffe9cc05 21%, transparent 21.4%),
+    radial-gradient(ellipse 55% 26% at 72% 0, #ffdfb00d, transparent);
+}
+
+/* Upright layouts have no desk, so the screen itself comes forward. */
+.flat-monitor {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  box-shadow:
+    0 0 0 1px #35302b,
+    0 12px 40px #000;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.45);
+  transition:
+    transform 0.6s cubic-bezier(0.4, 0, 0.3, 1),
+    opacity 0.3s 0.25s,
+    visibility 0s 0.6s;
+}
+.flat-monitor:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-page='projects'] .flat-monitor {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 0.72, 0.18, 1),
+    opacity 0.25s;
+}
+@media (orientation: portrait) {
+  main[data-page='projects']:after {
+    background: linear-gradient(#050609a6, transparent 12%);
+  }
+}

@@ -1,0 +1,648 @@
+/* Bulletin board and phone. Sizes follow the monitor, which sits between them. */
+.corner-point {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.corner-point:nth-last-child(4) {
+  left: 0;
+  top: 0;
+}
+.corner-point:nth-last-child(3) {
+  left: 100%;
+  top: 0;
+}
+.corner-point:nth-last-child(2) {
+  left: 100%;
+  top: 100%;
+}
+.corner-point:nth-last-child(1) {
+  left: 0;
+  top: 100%;
+}
+.board {
+  left: 79%;
+  bottom: 7dvh;
+  width: 15.5%;
+  aspect-ratio: 0.8;
+  transform: translateZ(calc(3px - var(--depth)));
+  background: linear-gradient(110deg, #2f2822, #100d0b 18%, #0c0a09 82%, #2a231d);
+  box-shadow:
+    0 0.7vw 1vw #000b,
+    0 0.15vw 0.3vw #000,
+    inset 0 1px #8b796455;
+}
+.cork {
+  position: absolute;
+  inset: 4.5% 5.5%;
+  background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 156 156' width='156' height='156' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .66 0 0 0 0 .55 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' opacity='.4' d='M0 0h156v156H0z'/%3E%3C/svg%3E"),
+    linear-gradient(#35302b, #1d1a18);
+  box-shadow: inset 0 0.3vw 0.7vw #000c;
+}
+.paper,
+.phone,
+.carried {
+  container-type: inline-size;
+}
+.paper {
+  position: absolute;
+  left: 21%;
+  top: 10%;
+  width: 58%;
+  transform-origin: 50% 3%;
+  filter: brightness(0.74);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 0.7, 0.25, 1),
+    filter 0.22s;
+}
+.paper:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0.15vw 0.25vw #000a;
+  transition: box-shadow 0.22s;
+}
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 10.5%;
+  width: 6%;
+  aspect-ratio: 1;
+  margin-left: -3%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff, #b9bcc2 32%, #5d6068 72%, #34363b);
+  box-shadow: 0 0.12vw 0.2vw #000c;
+  transition: scale 0.18s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+[data-taken] > .pin {
+  scale: 1.25;
+}
+:is(.board:is(:hover, :focus-visible), [data-pointed='resume'] .board) .paper {
+  transform: perspective(12vw) rotateX(9deg) scale(1.05);
+  filter: brightness(0.95);
+}
+:is(.board:is(:hover, :focus-visible), [data-pointed='resume'] .board) .paper:before {
+  box-shadow: 0 0.55vw 0.7vw #000a;
+}
+
+.dock {
+  left: 13.5%;
+  bottom: 0;
+  width: 5.8%;
+  aspect-ratio: 0.44;
+  transform: translateZ(1.4vw);
+}
+.stand {
+  position: absolute;
+  inset: auto -7% 0;
+  height: 7%;
+  border-radius: 0.3vw 0.3vw 0.1vw 0.1vw;
+  background: linear-gradient(#4a4b4e, #1b1c1e 35%, #0c0c0d);
+  box-shadow: 0 0.2vw 0.5vw #000c;
+}
+.stand:before {
+  content: '';
+  position: absolute;
+  left: 32%;
+  bottom: 60%;
+  width: 36%;
+  height: 560%;
+  background: linear-gradient(90deg, #18191a, #3a3b3e 30%, #1c1d1f);
+}
+.phone {
+  position: absolute;
+  inset: auto 0 6%;
+  aspect-ratio: 0.485;
+  transform: perspective(14vw) rotateX(9deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.22s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+:is(.dock:is(:hover, :focus-visible), [data-pointed='contact'] .dock) .phone {
+  transform: perspective(14vw) rotateX(5deg) translateY(-2.5%);
+}
+.handset {
+  position: absolute;
+  inset: 0;
+  padding: 3cqw;
+  border-radius: 14cqw;
+  background: linear-gradient(115deg, #6a6b70, #1f2023 14%, #17181a 86%, #55565a);
+}
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 11.5cqw;
+  background: #060607;
+}
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 22% at 104% 27%, #2b1f7a55, transparent),
+    radial-gradient(ellipse 45% 20% at 104% 44%, #1c2f8a4d, transparent),
+    radial-gradient(ellipse 60% 26% at 0% 4%, #1d2a7a80, transparent),
+    linear-gradient(#04050d, #05060e 45%, #070a1c 72%, #05060f);
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.wallpaper svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Only the phone in hand moves, a few pixels over many seconds. */
+.carried-contact[data-open] .wallpaper svg {
+  will-change: transform;
+  animation: drift 13s ease-in-out infinite alternate;
+}
+.carried-contact .trail-arc {
+  --drift: translate(1.5%, -0.8%) rotate(1deg);
+}
+.carried-contact .trail-upper {
+  --drift: translate(-1.4%, 0.9%) rotate(-1.2deg);
+}
+.carried-contact .trail-lower {
+  --drift: translate(1%, -0.9%) rotate(-0.8deg);
+}
+.carried-contact .trail-violet {
+  --drift: translate(-1.2%, 1%) rotate(1deg);
+}
+.carried-contact .wallpaper svg:nth-child(even) {
+  animation-duration: 17s;
+}
+@keyframes drift {
+  to {
+    transform: var(--drift);
+  }
+}
+.screen:after {
+  content: '';
+  position: absolute;
+  left: 35%;
+  top: 2.6cqw;
+  width: 30%;
+  height: 7cqw;
+  border-radius: 6cqw;
+  background: #000;
+}
+.notice {
+  position: absolute;
+  inset: 34cqw 5cqw auto;
+  padding: 6cqw 7cqw;
+  border-radius: 7cqw;
+  background: #ffffff24;
+  color: #fff;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(-9cqw) scale(0.94);
+  transition:
+    opacity 0.22s,
+    transform 0.3s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.notice strong {
+  font-size: 8cqw;
+  letter-spacing: -0.03em;
+}
+:is(
+    .dock:is(:hover, :focus-visible),
+    [data-pointed='contact'] .dock,
+    .dock[data-taken],
+    .carried-contact
+  )
+  .wallpaper {
+  opacity: 1;
+}
+:is(
+    .dock:is(:hover, :focus-visible),
+    [data-pointed='contact'] .dock,
+    .dock[data-taken],
+    .carried-contact
+  )
+  .notice {
+  opacity: 1;
+  transform: none;
+}
+
+/* The same objects in front of the viewer. */
+.carried {
+  position: absolute;
+  z-index: 3;
+  visibility: hidden;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.carried-contact {
+  height: 70dvh;
+  aspect-ratio: 0.485;
+  left: calc(29vw - 17dvh);
+  top: 16dvh;
+}
+.carried-shadow {
+  position: absolute;
+  inset: 0;
+  opacity: var(--away, 0);
+  box-shadow: 0 4dvh 9dvh #000c;
+}
+.carried-contact .carried-shadow {
+  border-radius: 14cqw;
+}
+/* The notification gives way to the contact card as the phone comes closer. */
+.carried.carried-contact .screen .notice {
+  opacity: calc(1 - 1.6 * var(--away, 0));
+  transition: none;
+}
+.contact-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5.4cqw 4.6cqw 0;
+  color: #b9bccb;
+  font-size: 3.8cqw;
+  line-height: 1.35;
+  opacity: calc(2 * var(--away, 0) - 1);
+}
+.status-bar {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1cqw 0 5cqw;
+  color: #fff;
+  font-size: 3.9cqw;
+  font-weight: 650;
+}
+.status-bar svg {
+  width: 18.5cqw;
+  fill: #fff;
+}
+.status-bar .wifi,
+.status-bar .cell {
+  fill: none;
+  stroke: #fff;
+}
+.status-bar .wifi {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.status-bar .cell {
+  stroke-width: 1.5;
+  stroke-opacity: 0.55;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 23cqw;
+  height: 23cqw;
+  margin: 14.5cqw 0 4.6cqw;
+  border-radius: 50%;
+  border: 0.5cqw solid transparent;
+  background:
+    linear-gradient(#070817, #080a1a) padding-box,
+    linear-gradient(135deg, #7468ff, #4b4fe0 45%, #28308c) border-box;
+  box-shadow:
+    0 0 4cqw #4a48e070,
+    inset 0 0 4cqw #3a3ac04d;
+  color: #fff;
+  font-size: 11.6cqw;
+  font-weight: 650;
+  line-height: 1;
+  text-shadow: 0 0 3cqw #8d9bff80;
+}
+.card-name {
+  color: #fff;
+  font-size: 8.5cqw;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  margin-bottom: 2cqw;
+}
+.card-status {
+  display: flex;
+  align-items: center;
+  gap: 1.7cqw;
+  margin: 1.4cqw 0 11cqw;
+}
+.card-status:before {
+  content: '';
+  width: 3cqw;
+  height: 3cqw;
+  border-radius: 50%;
+  background: #41c463;
+  box-shadow: 0 0 2cqw #41c46366;
+}
+.card-method {
+  position: relative;
+  align-self: stretch;
+  margin-bottom: 3cqw;
+}
+.card-method > a {
+  display: flex;
+  align-items: center;
+  height: 20.5cqw;
+  padding: 0 5cqw;
+  gap: 5.2cqw;
+  border-radius: 5cqw;
+  border: 1px solid #8f93d926;
+  background: linear-gradient(120deg, #11132799, #15173399);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    scale 0.2s;
+}
+.card-method > a:hover {
+  border-color: #7f8cff80;
+  background-color: #2a358066;
+  box-shadow: 0 0 6cqw #3d5bff33;
+}
+.card-method > a:active,
+.copy-email:active {
+  scale: 0.97;
+  transition-duration: 0.1s;
+}
+.card-method b {
+  display: block;
+  color: #fff;
+  font-size: 4.5cqw;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.tile {
+  flex: none;
+  width: 9.6cqw;
+  border-radius: 1.6cqw;
+  background: #1d3a8f;
+  fill: #e8edff;
+}
+.leave {
+  width: 5.6cqw;
+  margin-left: auto;
+  fill: none;
+  stroke: #cfd2e2;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.2s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+a:hover > .leave {
+  translate: 0.6cqw -0.6cqw;
+}
+.contact-card p {
+  margin: 30cqw 0 0;
+  width: 60cqw;
+  text-align: center;
+  text-wrap: balance;
+  font-style: italic;
+  color: #9da1b8;
+}
+.carried-contact[data-open] .contact-card {
+  pointer-events: auto;
+}
+
+/* Email leads. LinkedIn follows in the quieter outline. */
+.contact-methods {
+  display: grid;
+  gap: 1.4vh;
+  justify-items: start;
+}
+.contact-email {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.contact-methods a {
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    scale 0.2s;
+}
+.contact-methods :is(a, button):active {
+  scale: 0.97;
+  transition-duration: 0.1s;
+}
+.portfolio .contact-email a {
+  font-size: clamp(17px, 1.45vw, 30px);
+  margin: 0;
+  color: #fff;
+  border-color: #91b3ff;
+}
+.portfolio .contact-email a:hover {
+  color: #c3d6ff;
+  text-shadow: 0 0 22px #7ba4ff80;
+}
+.portfolio .contact-linkedin {
+  color: #bbbcc2;
+}
+.contact-methods .copy-email {
+  flex: none;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #ffffff2e;
+  border-radius: 50%;
+  justify-content: center;
+}
+.contact-methods .copy-email:hover {
+  border-color: #91b3ff;
+  background: #7ba4ff1f;
+}
+.contact-methods .copy-email:after {
+  content: none;
+}
+.copy-email svg {
+  width: 45%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The copy icon shrinks away while the check draws itself. */
+.copy-icon {
+  transform-origin: 50% 50%;
+  transition:
+    scale 0.2s,
+    opacity 0.15s;
+}
+.done-icon {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.28s ease-out,
+    opacity 0.1s;
+}
+[data-result='copied'] .copy-icon {
+  scale: 0.5;
+  opacity: 0;
+}
+[data-result='copied'] .done-icon {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.copy-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.copy-result {
+  position: absolute;
+  left: calc(100% + 10px);
+  white-space: nowrap;
+  font-size: 13px;
+  color: #a5c2ff;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+[data-result] .copy-result {
+  opacity: 1;
+}
+
+.contact-card .copy-action {
+  position: absolute;
+  right: 1.8cqw;
+  top: 50%;
+  translate: 0 -50%;
+}
+.contact-card .copy-email {
+  width: 12cqw;
+  height: 12cqw;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #cfd2e2;
+}
+.contact-card .copy-email:hover {
+  background: #8f9dff26;
+  color: #fff;
+}
+.contact-card .copy-email svg {
+  width: 5.6cqw;
+}
+.contact-card .copy-result {
+  left: auto;
+  right: 11.5cqw;
+  top: 50%;
+  translate: 0 calc(-50% - 3.8cqw);
+  padding: 0.8cqw 2.4cqw;
+  border-radius: 3cqw;
+  background: #20295a;
+  color: #dbe3ff;
+  font-size: 3.4cqw;
+}
+
+/* A quiet marker shows that an object responds. Pointing at it draws a line
+   from the marker to the label. */
+.beacon {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.5vw);
+  width: 0.36vw;
+  height: 0.36vw;
+  margin-left: -0.18vw;
+  border-radius: 1vw;
+  background: #ffe6c2;
+  opacity: 0.55;
+  pointer-events: none;
+  transition:
+    height 0.22s cubic-bezier(0.22, 0.7, 0.25, 1),
+    opacity 0.22s;
+}
+.beacon:after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffe6c2;
+  animation: beacon 3.6s ease-out infinite;
+}
+@keyframes beacon {
+  0%,
+  45% {
+    opacity: 0;
+    transform: none;
+  }
+  55% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+.object-link > .label {
+  top: calc(100% + 1.9vw);
+}
+.monitor-link > .beacon,
+.dock > .beacon {
+  top: calc(100% + 2.6vw);
+}
+.monitor-link > .label,
+.dock > .label {
+  top: calc(100% + 4.5vw);
+}
+.object-link:is(:hover, :focus-visible) > .beacon {
+  height: 1.4vw;
+  opacity: 1;
+}
+[data-pointed='projects'] .monitor-link > .beacon,
+[data-pointed='resume'] .board > .beacon,
+[data-pointed='contact'] .dock > .beacon,
+[data-pointed='nature'] .vista > .beacon {
+  height: 1.4vw;
+  opacity: 1;
+}
+main[data-page] :is(.beacon, .object-link > .label),
+main:not([data-scene='studio']) .beacon {
+  opacity: 0;
+}
+main[data-page] .beacon:after,
+main:not([data-scene='studio']) .beacon:after {
+  animation: none;
+}
+/* One marker is enough for the three frames. */
+.mount:not(:nth-child(2)) .beacon:after {
+  display: none;
+}
+
+.monitor-veil {
+  transition: opacity 0.24s;
+}
+[data-page='projects'] .monitor-veil {
+  opacity: 0;
+}
+[data-pointed='projects']:not([data-page]) .monitor-veil {
+  opacity: 0;
+  animation: wake 0.45s ease-out;
+}
+@keyframes wake {
+  0% {
+    opacity: 0.75;
+  }
+}
+.monitor-panel::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, #ffffff26 50%, transparent 60%);
+  transform: translateX(-100%);
+}
+[data-pointed='projects']:not([data-page]) .monitor-panel::before {
+  transform: translateX(100%);
+  transition: transform 0.6s ease-out;
+}

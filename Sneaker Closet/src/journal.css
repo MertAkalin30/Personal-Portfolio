@@ -1,0 +1,672 @@
+/* The travel journal lies over the framed landscape. Lengths inside the book
+   follow its height, so every page keeps its proportions at any size. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.journal {
+  --tall: min(68dvh, 58vw);
+  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.135 .15' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='-2.6' diffuseConstant='1.12'%3E%3CfeDistantLight azimuth='235' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23a)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .5' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .43 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .34 -.11'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23a)'/%3E%3C/svg%3E");
+  --ink: #2f2d29;
+  --forest: #1f4a39;
+  --gold: #a9854a;
+  --serif: 'Cormorant Garamond Variable', Georgia, serif;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  perspective: calc(var(--tall) * 3.4);
+  perspective-origin: 50% 40%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+[data-page='nature'] .journal {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s 0.75s;
+}
+.journal-away {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: radial-gradient(ellipse 60% 62% at 50% 53%, #04070aa8, #04070a24);
+  animation: fade 0.6s;
+}
+.book {
+  position: absolute;
+  left: 50%;
+  top: 51.5%;
+  height: var(--tall);
+  width: calc(var(--tall) * 1.46);
+  margin: calc(var(--tall) / -2) 0 0 calc(var(--tall) * -0.73);
+  font-size: calc(var(--tall) / 40);
+  color: var(--ink);
+  transform-origin: 100% 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.binding,
+.leaf {
+  position: absolute;
+  inset: 0 0 0 50%;
+}
+.book-shadow {
+  position: absolute;
+  inset: 3% -2% -5% calc(50% - 53% * var(--opened, 0));
+  background: #000;
+  opacity: 0.62;
+  transform: translateZ(-2px);
+  filter: blur(1.6em);
+  border-radius: 2em;
+}
+.binding,
+.cover .recto {
+  background:
+    linear-gradient(
+      90deg,
+      #0009,
+      #ffffff14 2.2%,
+      transparent 4.6%,
+      #0008 6.4%,
+      #ffffff1c 7.6%,
+      transparent 10%
+    ),
+    radial-gradient(ellipse 90% 70% at 38% 24%, #ffffff17, transparent 70%), var(--leather), #1a4434;
+  background-blend-mode: normal, normal, multiply;
+  background-size: auto, auto, 11em, auto;
+  border-radius: 0.15em 0.8em 0.8em 0.15em;
+  box-shadow:
+    inset 0 0.06em 0 #ffffff2b,
+    inset -0.05em 0 0 #ffffff17,
+    inset -0.14em -0.16em 0.4em #000a;
+}
+/* The unread leaves: a block of paper, a little smaller than the boards. */
+.pile {
+  position: absolute;
+  inset: 1.3% 1.1% 0.9% 0;
+  border-radius: 0 0.3em 0.3em 0;
+  background:
+    linear-gradient(90deg, transparent 97.4%, #6e5a3626 98.4%, #6e5a3659),
+    repeating-linear-gradient(90deg, #cdbd9b 0 1px, #f3ead6 1px 2.4px, #e0d3b6 2.4px 3.2px);
+  box-shadow: 0.06em 0.08em 0.2em #0008;
+}
+.leaf {
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.verso {
+  transform: rotateY(180deg);
+}
+.cover .verso {
+  background: linear-gradient(270deg, #000a, transparent 5%), var(--leather), #1a4434;
+  background-blend-mode: normal, multiply;
+  background-size: auto, 11em, auto;
+  border-radius: 0.8em 0.15em 0.15em 0.8em;
+  box-shadow:
+    inset 0 0.06em 0 #ffffff2b,
+    inset 0.1em -0.12em 0.35em #0009;
+}
+.endpaper,
+.page {
+  position: absolute;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  background: var(--fibre), linear-gradient(100deg, #f8f1e1, #f3ead7);
+}
+.endpaper {
+  inset: 1.3% 0 1.3% 2.2%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 2.4em 2em 2.4em 1.8em;
+  overflow: hidden;
+  border-radius: 0.3em 0 0 0.3em;
+}
+/* A fine gold rule around the frontispiece. */
+.endpaper:before {
+  content: '';
+  position: absolute;
+  inset: 1.25em 1.7em 1.25em 1.25em;
+  border: 1px solid #a9854a99;
+}
+.endpaper img {
+  position: relative;
+  width: 92%;
+  opacity: 0.88;
+}
+.leaf:not(.cover) .recto .page {
+  inset: 1.1% 2.5% 1.3% 0;
+  border-radius: 0 0.4em 0.4em 0;
+}
+.leaf:not(.cover) .verso .page {
+  inset: 1.1% 0 1.3% 2.5%;
+  border-radius: 0.4em 0 0 0.4em;
+}
+/* Turned leaves show their edges past the page on the left. */
+.leaf:not(.cover) .verso:before {
+  inset: 1.1% 0 1.3% 2.5%;
+  border-radius: 0.4em 0 0 0.4em;
+}
+.leaf:not(.cover) .verso .page {
+  box-shadow:
+    -1px 0.5px 0 #cfc0a0,
+    -2px 1px 0 #f5ecd9,
+    -3px 1px 0 #cfc0a0,
+    -4px 1.5px 0 #efe5cf,
+    -5px 2px 0.2em #0006;
+}
+/* Paper falls into the binding, and darkens as it stands up in a turn. */
+.face:not(.cover > .recto):after {
+  content: '';
+  position: absolute;
+  inset: 1.1% 2.5% 1.3% 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #24180aa6,
+    #2f200e59 1.8%,
+    #3d2b1426 6%,
+    #3d2b140d 12%,
+    transparent 20%
+  );
+}
+.verso:after {
+  inset: 1.1% 0 1.3% 2.5% !important;
+  background: linear-gradient(
+    270deg,
+    #24180a99,
+    #2f200e4d 1.8%,
+    #3d2b1421 6%,
+    #3d2b140a 12%,
+    transparent 20%
+  ) !important;
+}
+.face:before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #1d140a73, #1d140a26);
+  opacity: var(--bend, 0);
+}
+
+.emboss {
+  position: absolute;
+  inset: 4.2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  left: 11%;
+  border: 0.07em solid #c2a063;
+  border-radius: 0.25em;
+  box-shadow:
+    0 0.05em 0 #0009,
+    inset 0 0.05em 0 #0009;
+  color: #d9b769;
+  text-shadow:
+    0 -0.04em 0 #0009,
+    0 0.05em 0 #f8e3ab3d;
+}
+.emboss .peaks {
+  width: 40%;
+  margin: 58% 0 auto;
+  fill: none;
+  stroke: #d2ae5f;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 -1px 0 #0009);
+}
+.emboss strong {
+  font: 500 3.1em/1.2 var(--serif);
+  letter-spacing: 0.02em;
+}
+.emboss span {
+  margin: 0.9em 0 3.4em;
+  font-size: 1.05em;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+}
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.contours path {
+  fill: none;
+  stroke: #3f6b55;
+  stroke-width: 0.8;
+  opacity: 0.2;
+}
+
+.page {
+  padding: 3.4em 3.2em 3em;
+  line-height: 1.6;
+  user-select: text;
+}
+.page :is(h2, p, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.page h2 {
+  outline: 0;
+  font: 500 4.5em/0.98 var(--serif);
+  letter-spacing: -0.025em;
+  color: #24231f;
+}
+.journal-label {
+  margin-bottom: 1.1em;
+  font-size: max(0.86em, 10.5px);
+  font-weight: 650;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+.journal-detail {
+  margin-top: 0.35em !important;
+  font: italic 500 1.62em/1.35 var(--serif);
+  color: #655c4d;
+}
+.page img {
+  display: block;
+}
+.plate {
+  position: relative;
+  margin: 4.6em -1.2em 0;
+}
+.plate img {
+  width: 100%;
+  opacity: 0.93;
+}
+.aurora {
+  position: absolute;
+  left: 4%;
+  bottom: 74%;
+  width: 92%;
+}
+.aurora path {
+  fill: none;
+  stroke: #2f7d63;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+.aurora path + path {
+  opacity: 0.26;
+}
+.stamp {
+  position: absolute;
+  right: 2.4em;
+  bottom: 2.4em;
+  width: 5em;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+/* Both stamps keep to the outer corners, away from the page numbers. */
+.recto .stamp {
+  right: auto;
+  left: 3.2em;
+}
+.stamp text {
+  fill: currentColor;
+  stroke: none;
+  font:
+    700 10.5px 'Manrope Variable',
+    sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.page p {
+  white-space: pre-line;
+}
+.folio {
+  position: absolute;
+  bottom: 1.5em;
+  font: italic 500 max(1.25em, 12px) var(--serif);
+  color: #857862;
+}
+.recto .folio {
+  right: 3.2em;
+}
+.verso .folio {
+  left: 3.2em;
+}
+.title-page {
+  display: flex;
+  flex-direction: column;
+  padding-top: 3.6em;
+}
+.title-page .journal-label {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  margin-bottom: 1.6em;
+}
+.title-page .journal-label:after {
+  content: '';
+  width: 3.4em;
+  height: 1px;
+  background: var(--gold);
+}
+.title-page h2 {
+  font-size: 2.9em;
+  font-style: italic;
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--forest);
+}
+.title-page h2 strong {
+  display: block;
+  margin-top: 0.02em;
+  font-size: 1.58em;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.032em;
+  color: #24231f;
+}
+.title-page ol {
+  margin-top: auto;
+  margin-bottom: 2.1em;
+}
+.title-page li + li {
+  border-top: 1px solid #a9854a66;
+}
+.title-page li button {
+  display: grid;
+  grid-template-columns: 7.4em 1fr auto;
+  align-items: center;
+  gap: 1.1em;
+  width: 100%;
+  min-height: 0;
+  padding: 0.5em 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 1em;
+  text-align: left;
+  color: inherit;
+}
+/* Shrinking when pressed would slip it out from under the pointer. */
+.title-page li button:active {
+  transform: none;
+}
+.vignette {
+  height: 4.4em;
+  overflow: hidden;
+}
+.vignette img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.8;
+  transition:
+    scale 0.5s cubic-bezier(0.22, 0.7, 0.25, 1),
+    opacity 0.3s;
+}
+.entry {
+  transition: translate 0.35s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.entry b,
+.entry small {
+  display: block;
+  font: 500 2.05em/1.1 var(--serif);
+  letter-spacing: -0.012em;
+  transition: color 0.25s;
+}
+.entry small {
+  margin-top: 0.2em;
+  font-size: 1.16em;
+  white-space: nowrap;
+  font-style: italic;
+  letter-spacing: 0;
+  color: #766b59;
+}
+.entry-page {
+  font: italic 500 1.5em/1 var(--serif);
+  color: var(--gold);
+}
+.title-page li button:is(:hover, :focus-visible) b {
+  color: var(--forest);
+}
+.title-page li button:is(:hover, :focus-visible) .entry {
+  translate: 0.35em 0;
+}
+.title-page li button:is(:hover, :focus-visible) .vignette img {
+  opacity: 1;
+  scale: 1.05;
+}
+
+/* The ribbon marks the first destinations. It lies in the fold of that page and
+   hangs out below the book. */
+.ribbon,
+.ribbon-tail {
+  position: absolute;
+  left: 1.35em;
+  width: 0.62em;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #0003, transparent 22%, #ffffff2e 50%, transparent 78%, #0003),
+    repeating-linear-gradient(#ffffff12 0 1px, transparent 1px 3px), #96723a;
+}
+.ribbon {
+  inset-block: 1.1% 1.3%;
+  box-shadow: 0.1em 0.05em 0.25em #2d1d0a73;
+}
+.ribbon-tail {
+  top: 97%;
+  height: calc(3% + 1.35em);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.42em), 0 100%);
+  transform: translateZ(0.4px) rotate(1.2deg);
+  transform-origin: 50% 0;
+}
+.journal-open {
+  position: absolute;
+  inset: 0 0 0 50%;
+  transform: translateZ(14px);
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  border-radius: 0.8em;
+  cursor: pointer;
+}
+.journal[data-open] .journal-open {
+  visibility: hidden;
+}
+.journal[data-open] .book {
+  pointer-events: auto;
+}
+.journal :is(button, h2):focus-visible {
+  outline: 2px solid #2d6a4e;
+  outline-offset: 3px;
+}
+.page h2:focus-visible {
+  outline: 0;
+}
+.journal .journal-open:focus-visible {
+  outline: 0.35em solid #f1dfae;
+  outline-offset: 0.35em;
+}
+/* The closed journal lifts a little when pointed at. */
+.binding,
+.cover .recto {
+  transition: filter 0.25s;
+}
+.journal:not([data-open]) .book:has(.journal-open:hover) :is(.binding, .cover .recto) {
+  filter: brightness(1.22);
+}
+
+.journal-controls {
+  position: absolute;
+  left: 50%;
+  top: calc(51.5% + var(--tall) / 2 + 2.4dvh);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+.journal[data-open] .journal-controls {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.4s 0.8s;
+}
+.journal-controls button {
+  background: #0b0e10c9;
+  border: 1px solid #ffffff3d;
+}
+.journal-controls button:hover {
+  border-color: #ffffff8c;
+}
+.journal .journal-controls button:focus-visible {
+  outline-color: #fff;
+}
+.journal-controls .round {
+  width: 42px;
+  height: 42px;
+}
+.journal-controls .round[aria-disabled='true'] svg {
+  opacity: 0.3;
+}
+.journal-controls svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.journal-controls button {
+  flex: none;
+  white-space: nowrap;
+}
+.journal-close {
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The landscape. */
+main[data-page='nature']:after {
+  background: linear-gradient(#050609d9, transparent 13%);
+}
+[data-page='nature'] .architecture:after {
+  opacity: 0;
+}
+[data-page='nature'] .landscape {
+  transform: translateZ(1vw);
+}
+/* Layouts without the framed print show the photograph on its own. */
+.flat-landscape {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #0b0a0a url('/studio/alps.webp') 62% 50% / cover;
+  opacity: 0;
+  visibility: hidden;
+  scale: 1.12;
+  transition:
+    opacity 0.4s,
+    scale 0.7s cubic-bezier(0.22, 0.72, 0.18, 1),
+    visibility 0s 0.7s;
+}
+[data-page='nature'] .flat-landscape {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition-delay: 0s;
+}
+.flat-landscape:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#050609d9, transparent 20%);
+}
+@media (max-width: 700px) {
+  .journal {
+    --tall: min(66dvh, 122vw);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .journal {
+    --tall: 70dvh;
+  }
+  .book {
+    top: 48.5%;
+    font-size: calc(var(--tall) / 32);
+  }
+  .page {
+    padding: 1.6em 2.2em 2em;
+  }
+  .page h2 {
+    font-size: 2.4em;
+  }
+  .title-page .journal-label {
+    margin-bottom: 0.6em;
+  }
+  .title-page h2 {
+    font-size: 2.1em;
+  }
+  .title-page ol {
+    margin-bottom: 0;
+  }
+  .title-page .folio {
+    display: none;
+  }
+  .entry b {
+    white-space: nowrap;
+  }
+  .entry small {
+    font-size: 1.04em;
+  }
+  .title-page li button {
+    grid-template-columns: 5.4em minmax(0, 1fr) auto;
+    gap: 0.8em;
+    padding: 0.2em 0;
+  }
+  .vignette {
+    height: 2.9em;
+  }
+  .plate {
+    width: 78%;
+    margin: 2.4em 11% 0;
+  }
+  .journal-controls {
+    top: auto;
+    bottom: 6px;
+  }
+}

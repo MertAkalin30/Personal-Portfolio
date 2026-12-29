@@ -1,0 +1,299 @@
+header {
+  top: 2.4dvh;
+  left: 2.7vw;
+  right: 2.7vw;
+  z-index: 5;
+}
+.brand {
+  font-size: 16px;
+  letter-spacing: -0.55px;
+  gap: 9px;
+  font-weight: 650;
+}
+header button.round,
+.back,
+.skip {
+  min-height: 40px;
+  background: #0c0b0a80;
+  border-color: #ffffff30;
+}
+header button.round {
+  width: 40px;
+}
+.back,
+.skip {
+  padding: 0 16px;
+  font-size: 12px;
+  gap: 8px;
+  pointer-events: auto;
+}
+.skip {
+  position: absolute;
+  right: 3vw;
+  bottom: 3dvh;
+  z-index: 6;
+}
+.skip svg {
+  width: 14px;
+}
+.showcase,
+.showroom,
+.architecture,
+.panelling,
+.cabinet,
+.recess,
+.bays,
+.bay,
+.bay > *,
+.casework,
+.tiers,
+.contact,
+.plaque,
+.in-flight {
+  position: absolute;
+}
+.showcase,
+.showroom,
+.architecture {
+  inset: 0;
+}
+.showroom,
+.in-flight {
+  transform-origin: 0 0;
+}
+.in-flight {
+  z-index: 4;
+  pointer-events: none;
+  filter: brightness(0.95) contrast(1.035);
+}
+[data-scene='browse'] .showroom,
+main:not([data-scene='browse'], [data-scene='enter'], [data-scene='leave']) .showcase {
+  visibility: hidden;
+  opacity: 0;
+}
+.showroom {
+  --case-width: 67.9dvh;
+  --case-height: 82dvh;
+  --ground: 8.8dvh;
+  background: #050505;
+}
+.cabinet {
+  bottom: var(--ground);
+  height: var(--case-height);
+  width: var(--case-width);
+  left: 50%;
+  transform: translateX(-50%);
+  /* tools/cabinet.mjs renders one cabinet for each shape of screen. */
+  --idle: url('/studio/cabinet-compact-idle.webp');
+  --lit: url('/studio/cabinet-compact-lit.webp');
+  --mask: url('/studio/cabinet-compact-glow.webp');
+  --shoe: 0.385;
+}
+.casework {
+  inset: 0;
+  background: var(--idle) center/100% 100%;
+  box-shadow:
+    0 0 0 1px #050403,
+    0 1.2dvh 3dvh #0009;
+  filter: brightness(calc(0.31 + 0.62 * var(--power)));
+}
+.recess {
+  inset: 0;
+  overflow: hidden;
+}
+.bays {
+  inset: 0;
+  pointer-events: none;
+}
+/* Each compartment fades in its part of the lit cabinet, and its accent light. */
+.bay {
+  width: 50%;
+  height: 34.14%;
+  --at: calc(var(--column, 0) * 100%) calc(var(--row, 0) * 50%);
+  --all: 200% 292.9%;
+}
+.bay:nth-child(even) {
+  --column: 1;
+  left: 50%;
+}
+.bay:nth-child(n + 3) {
+  --row: 1;
+  --all: 200% 315.3%;
+  top: 34.14%;
+  height: 31.72%;
+}
+.bay:nth-child(n + 5) {
+  --row: 2;
+  --all: 200% 292.9%;
+  top: 65.86%;
+  height: 34.14%;
+}
+.bay > * {
+  inset: 0;
+  transition:
+    opacity 0.42s cubic-bezier(0.3, 0, 0.3, 1),
+    background-color 0.5s;
+}
+.spot {
+  background: var(--lit) var(--at) / var(--all);
+  opacity: calc(var(--on, 0) * 0.62);
+}
+.glow {
+  background-color: var(--glow);
+  mask: var(--mask) var(--at) / var(--all);
+  opacity: calc((0.32 + var(--on, 0) * 0.5) * var(--power));
+}
+.recess:not([inert]):has([data-slot='0']:is(:hover, :focus-visible)) [data-bay='0'],
+.recess:has([data-slot='0'][data-held]) [data-bay='0'],
+.recess:not([inert]):has([data-slot='1']:is(:hover, :focus-visible)) [data-bay='1'],
+.recess:has([data-slot='1'][data-held]) [data-bay='1'],
+.recess:not([inert]):has([data-slot='2']:is(:hover, :focus-visible)) [data-bay='2'],
+.recess:has([data-slot='2'][data-held]) [data-bay='2'],
+.recess:not([inert]):has([data-slot='3']:is(:hover, :focus-visible)) [data-bay='3'],
+.recess:has([data-slot='3'][data-held]) [data-bay='3'],
+.recess:not([inert]):has([data-slot='4']:is(:hover, :focus-visible)) [data-bay='4'],
+.recess:has([data-slot='4'][data-held]) [data-bay='4'],
+.recess:not([inert]):has([data-slot='5']:is(:hover, :focus-visible)) [data-bay='5'],
+.recess:has([data-slot='5'][data-held]) [data-bay='5'] {
+  --on: 1;
+}
+.tiers {
+  /* The bottom of each tier is where a sole meets its platform. */
+  inset: -3.38% 0 8.2%;
+  display: flex;
+  flex-direction: column;
+}
+.tier {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+.pedestal {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  width: 46%;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  align-items: flex-end;
+  outline: none;
+}
+.recess:not([inert]) .pedestal:is(:hover, :active) {
+  background: none;
+  transform: none;
+}
+.specimen {
+  position: relative;
+  display: block;
+  line-height: 0;
+  width: max-content;
+}
+.sneaker {
+  display: block;
+  position: relative;
+  width: auto;
+  height: auto;
+  max-width: calc(var(--case-width) * var(--shoe));
+  max-height: 16.8dvh;
+  filter: brightness(0.94) contrast(1.055);
+  transition: filter 0.3s;
+}
+.sneaker:not([data-state='loaded']) {
+  opacity: 0;
+}
+.contact {
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  width: 100%;
+  height: 11%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #000 24%, #000b 50%, transparent 72%);
+  filter: blur(1px);
+}
+.contact:before {
+  content: '';
+  position: absolute;
+  inset: 33% 9% 40%;
+  background: #000;
+  border-radius: 100%;
+}
+/* The brass plate on the platform widens to show the name. */
+.plaque {
+  left: 50%;
+  top: calc(100% + var(--case-height) * 0.0223);
+  transform: translate(-50%, -50%) scaleX(0.3);
+  white-space: nowrap;
+  padding: 0.32em 1em;
+  border-radius: 1px;
+  background: linear-gradient(100deg, #7a5a2c, #c49a57 38%, #a47b3d 62%, #74552a);
+  box-shadow:
+    inset 0 0 0 1px #e2bf8240,
+    0 1px 3px #000a;
+  color: #1d1307;
+  font-size: clamp(7px, 1.02dvh, 13px);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.32s cubic-bezier(0.22, 0.72, 0.18, 1);
+}
+.recess:not([inert]) .pedestal:is(:hover, :focus-visible) .sneaker {
+  filter: brightness(1.07) contrast(1.045);
+}
+.recess:not([inert]) .pedestal:is(:hover, :focus-visible) .plaque,
+.pedestal:has([data-state='failed']) .plaque {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.pedestal:focus-visible {
+  outline: 1px solid #fff8;
+  outline-offset: -6px;
+}
+@media (orientation: portrait) {
+  .showroom {
+    --case-width: 92vw;
+    --case-height: min(79dvh, 137vw);
+    --ground: calc((100dvh - var(--case-height)) * 0.42);
+  }
+  .plaque {
+    font-size: clamp(6px, 1.75vw, 12px);
+  }
+}
+@media (max-aspect-ratio: 5/8) {
+  .cabinet {
+    --idle: url('/studio/cabinet-tall-idle.webp');
+    --lit: url('/studio/cabinet-tall-lit.webp');
+    --mask: url('/studio/cabinet-tall-glow.webp');
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .showroom {
+    --case-width: 67vw;
+    --case-height: 86dvh;
+    --ground: 6dvh;
+  }
+  .cabinet {
+    --idle: url('/studio/cabinet-wide-idle.webp');
+    --lit: url('/studio/cabinet-wide-lit.webp');
+    --mask: url('/studio/cabinet-wide-glow.webp');
+    --shoe: 0.27;
+  }
+  .brand {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .plaque {
+    font-size: 6.5px;
+  }
+}
+
+.track {
+  transform-origin: 0 0;
+}

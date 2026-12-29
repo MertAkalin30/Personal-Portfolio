@@ -1,0 +1,257 @@
+/* Controls lean toward the cursor. touch.ts supplies the offset. */
+:is(.round, .bulb, .browse-collection, .arrange, .back, .skip, .primary, .power),
+.swatches button {
+  translate: calc(var(--rest-x, 0px) + var(--mx, 0px)) var(--my, 0px);
+}
+header svg path {
+  transition: d 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.browse-collection {
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    scale 0.2s;
+}
+:is(.browse-collection, .skip) svg {
+  transition: translate 0.2s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+:is(.browse-collection, .skip):hover svg {
+  translate: 4px;
+}
+.back svg {
+  transition: translate 0.2s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.back:hover svg {
+  translate: -3px;
+}
+.back {
+  animation: fade 0.25s;
+}
+
+/* A shoe rises off the shelf and comes forward. Its shadow stays on the shelf. */
+.pedestal {
+  --rise: 0.55dvh;
+  --near: 1.06;
+  transition: translate 0.52s cubic-bezier(0.3, 1.08, 0.4, 1);
+}
+.pedestal:active {
+  transform: none;
+}
+.specimen {
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 0.7, 0.25, 1),
+    translate 0.42s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+.sneaker {
+  transition: filter 0.22s;
+}
+.contact {
+  transition:
+    opacity 0.22s,
+    filter 0.22s,
+    translate 0.22s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+:is(.recess:not([inert]) .pedestal:is(:hover, :focus-visible), .pedestal[data-held]) .specimen {
+  transform: translateY(calc(-1 * var(--rise))) scale(var(--near));
+}
+:is(.recess:not([inert]) .pedestal:is(:hover, :focus-visible), .pedestal[data-held]) .contact {
+  translate: 0 calc(var(--rise) / var(--near));
+  filter: blur(4px);
+  opacity: 0.66;
+}
+/* The plate stays on the platform. */
+:is(.recess:not([inert]) .pedestal:is(:hover, :focus-visible), .pedestal[data-held]) .plaque {
+  translate: 0 calc(var(--rise) / var(--near));
+}
+:is(.recess:not([inert]) .pedestal:is(:hover, :focus-visible), .pedestal[data-held]) .sneaker {
+  filter: brightness(1.09) contrast(1.045);
+}
+.recess:not([inert]) .pedestal:active:not([data-dragging]) .specimen {
+  transform: translateY(calc(-0.4 * var(--rise))) scale(1.035);
+  transition-duration: 0.1s;
+}
+/* Tiers are separate layers. Lift the one whose shoe is in hand, and keep it
+   up until the shoe has settled. */
+.tier {
+  transition: z-index 0s 0.45s;
+  /* A shoe moved here from a higher shelf lies beneath this layer. */
+  pointer-events: none;
+}
+.cabinet:not([data-wide='true']) .pedestal {
+  pointer-events: auto;
+}
+.tier:has([data-dragging]) {
+  z-index: 3;
+  transition: none;
+}
+.pedestal[data-dragging] {
+  z-index: 1;
+  cursor: grabbing;
+  transition: none;
+}
+.pedestal[data-dragging] .specimen {
+  transform: translateY(-1dvh) scale(1.12);
+  transition: transform 0.2s;
+}
+.pedestal[data-dragging] .contact {
+  opacity: 0.3;
+}
+.pedestal[data-dragging] .plaque {
+  opacity: 0;
+}
+.browse-collection {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2dvh;
+  --rest-x: -50%;
+  min-height: 38px;
+  padding-inline: 18px;
+  font-size: 12px;
+}
+.browse-collection svg {
+  width: 14px;
+}
+.mount i,
+.mount:before {
+  transition:
+    filter 0.35s,
+    opacity 0.35s;
+}
+.world .mount:has(.story:is(:hover, :focus-visible)) i {
+  filter: brightness(1.3);
+  opacity: 1;
+}
+.world .mount:has(.story:is(:hover, :focus-visible)):before {
+  opacity: 1;
+}
+.desk:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 30% 80% at 50% 45%, #ffe8ca45, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.workspace:has(.monitor-link:is(:hover, :focus-visible)) .desk:before,
+[data-page='projects'] .desk:before {
+  opacity: 1;
+}
+@media (min-width: 960px) and (orientation: landscape) {
+  .cabinet[data-wide='true'] .recess {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .cabinet[data-wide='true'] .specimen {
+    pointer-events: auto;
+  }
+  .cabinet[data-wide='true'] .plaque {
+    display: none;
+  }
+  .mount {
+    transition:
+      filter 0.25s,
+      scale 0.5s cubic-bezier(0.22, 0.72, 0.18, 1),
+      box-shadow 0.5s,
+      opacity 0.45s;
+  }
+  main[data-jersey] .mount:not(.selected) {
+    opacity: 0.14;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world .recess .pedestal .specimen {
+    transform: none;
+  }
+}
+.mount:before,
+.mount:after {
+  pointer-events: none;
+}
+.story {
+  z-index: 1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .architecture {
+    transition: perspective-origin 0.42s ease-out;
+  }
+}
+main[data-mode='focus']:is([data-scene='enter'], [data-scene='leave']) header .brand {
+  visibility: hidden;
+}
+
+/* The label grows out of the icon. */
+.arrange {
+  position: absolute;
+  left: calc(50% + 96px);
+  bottom: 2.2dvh;
+  min-height: 38px;
+  padding: 0 10px;
+  gap: 0;
+  font-size: 12px;
+}
+.arrange path {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transform-origin: 4px 50%;
+  transition: scale 0.32s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.arrange-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.25s cubic-bezier(0.22, 0.7, 0.25, 1),
+    opacity 0.2s;
+}
+.arrange-label > span {
+  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
+}
+.arrange-label > span:before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+}
+.arrange:is(:hover, :focus-visible) .arrange-label {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+/* Frames tilt under the cursor while the glass catches the light. */
+.mount {
+  transform: perspective(60vw) rotateY(calc(var(--tilt-x, 0) * 7deg))
+    rotateX(calc(var(--tilt-y, 0) * -5deg));
+}
+.jersey img {
+  /* Drawn at twice its size in the room, so it stays sharp up close. */
+  width: 552%;
+  transform-origin: 0 0;
+  transform: translateY(-25%) scale(0.5) translate(18%, 20%)
+    rotate(calc(var(--tilt-x, 0) * -0.8deg)) translate(-18%, -20%);
+}
+.mount:after {
+  background-size:
+    160% 160%,
+    auto;
+  background-position:
+    calc(50% + var(--tilt-x, 0) * 40%) calc(50% + var(--tilt-y, 0) * 40%),
+    0 0;
+}
+.mount:has(.story:is(:hover, :focus-visible)) {
+  scale: 1.03;
+}
+main[data-jersey] .mount.selected {
+  scale: 1.07;
+  box-shadow:
+    0 2vw 2.4vw #000c,
+    0 0.3vw 0.5vw #000,
+    inset 0 0.14vw 0.1vw #b3a18d;
+}
+.monitor {
+  transform: translateZ(1vw) rotateY(calc(var(--tilt-x, 0) * 3deg))
+    rotateX(calc(var(--tilt-y, 0) * -1.5deg));
+}

@@ -1,0 +1,420 @@
+/* Enamel pins for credentials. One font size is one pin. */
+@property --turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border-radius: 0.27em;
+  /* Every pin has the same brushed rim. The light on it turns on hover. */
+  background: conic-gradient(
+    from calc(-40deg + var(--turn)),
+    #fbf4e6,
+    #8d8272 13%,
+    #d9cfbd 27%,
+    #5d554b 44%,
+    #cfc4b1 58%,
+    #766c5f 74%,
+    #efe6d5 90%,
+    #fbf4e6
+  );
+  box-shadow:
+    0 0.02em 0.03em #0009,
+    0 0.07em 0.13em #0009;
+  transition: --turn 0.7s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.badge:before,
+.badge:after {
+  content: '';
+  position: absolute;
+  inset: 0.048em;
+  border-radius: 0.225em;
+}
+/* Enamel sits a little below the rim. */
+.badge:before {
+  background: radial-gradient(ellipse 90% 60% at 32% 6%, #ffffff30, transparent 70%), var(--enamel);
+  box-shadow:
+    inset 0 0 0 0.045em var(--enamel),
+    inset 0 0 0 0.06em color-mix(in srgb, var(--relief) 62%, transparent),
+    inset 0 0.08em 0.07em #0007,
+    inset 0 -0.015em 0.02em #ffffff2e;
+}
+.badge:after {
+  background: linear-gradient(
+      112deg,
+      transparent 36%,
+      #ffffff57 48%,
+      #ffffff14 55%,
+      transparent 62%
+    )
+    115% 0/260% 100% no-repeat;
+  transition: background-position 0s;
+}
+.badge svg {
+  position: relative;
+  width: 0.54em;
+  height: 0.54em;
+  fill: none;
+  stroke: var(--relief);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Raised metal: lit from above, dark below. */
+  filter: drop-shadow(0 -0.008em 0 #ffffff80) drop-shadow(0 0.018em 0.008em #000c);
+}
+.badge:not([data-small]) svg {
+  width: 0.36em;
+  height: 0.36em;
+  margin-bottom: 0.29em;
+}
+.badge-logo {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0.17em;
+  display: grid;
+  place-items: center;
+  width: 0.72em;
+  height: 0.225em;
+  translate: -50% 0;
+  border-radius: 0.05em;
+  background: linear-gradient(#ffffff, #f4f2ee);
+  box-shadow:
+    0 0 0 0.011em #cfc4b1,
+    0 0.014em 0.012em 0.008em #0009,
+    inset 0 0.008em 0.012em #0003;
+}
+.badge-logo img {
+  display: block;
+  width: calc(var(--span) * 1em);
+  height: auto;
+}
+.badge-link:is(:hover, :focus-visible) .badge,
+.credential-badge:hover .badge {
+  --turn: 75deg;
+}
+.badge-link:is(:hover, :focus-visible) .badge:after {
+  background-position: -15% 0;
+  transition: background-position 0.75s cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+
+/* On the cork, below the résumé. It lies over the board, which is a link too. */
+.board-badges {
+  position: absolute;
+  left: 79%;
+  bottom: 7dvh;
+  width: 15.5%;
+  aspect-ratio: 0.8;
+  transform: translateZ(calc(4px - var(--depth)));
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 1.35%;
+  pointer-events: none;
+}
+.board-badges .badge-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20cqw;
+  height: 22cqw;
+  font-size: 13.5cqw;
+  pointer-events: auto;
+}
+.board-badges .badge {
+  filter: brightness(0.86);
+  transition:
+    --turn 0.7s cubic-bezier(0.22, 0.7, 0.25, 1),
+    filter 0.22s,
+    scale 0.22s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.board-badges .badge-link:is(:hover, :focus-visible) .badge {
+  filter: brightness(1.12);
+  scale: 1.12;
+}
+/* Clear of the shelf below the board. */
+.board-badges a > .label {
+  top: calc(100% + 1.6vw);
+  font-size: clamp(16px, 1.3vw, 28px);
+}
+main[data-page] .board-badges .label {
+  opacity: 0;
+}
+
+/* The row of small badges on the résumé page. */
+:is(.badge-row, .credential-picker) {
+  --size: clamp(50px, min(3.7vw, 8dvh), 76px);
+}
+.badge-row {
+  --between: clamp(16px, 1.5vw, 30px);
+  position: relative;
+  display: flex;
+  gap: var(--between);
+  list-style: none;
+  margin: 4.5vh 0 0;
+  padding: 0;
+}
+.portfolio .badge-row .badge-link {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.27em;
+  font-size: var(--size);
+  transition:
+    translate 0.25s cubic-bezier(0.22, 0.7, 0.25, 1),
+    opacity 0.35s;
+}
+.portfolio .badge-row .badge-link:after {
+  content: none;
+}
+.portfolio .badge-row .badge-link:hover {
+  translate: 0 -2px;
+}
+.badge-mark {
+  position: absolute;
+  left: 0;
+  bottom: -14px;
+  width: var(--size);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e9dcc4 30% 70%, transparent);
+  transform: translateX(calc(var(--index) * (var(--size) + var(--between))));
+  transition: transform 0.6s cubic-bezier(0.22, 0.72, 0.18, 1);
+}
+
+/* One credential. The badge stands in its own light. */
+.portfolio.credential-panel {
+  overflow: visible;
+}
+.credential {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-block: auto;
+  text-align: center;
+}
+.credential-stage {
+  --badge: clamp(120px, min(15.5vw, 33dvh), 330px);
+  position: relative;
+  width: var(--badge);
+  height: var(--badge);
+  perspective: calc(var(--badge) * 4.2);
+}
+.credential-scene {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(41vw, 92dvh);
+  aspect-ratio: 1.07;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 46% 42% at 50% 47%,
+    color-mix(in srgb, var(--light) 25%, transparent),
+    color-mix(in srgb, var(--light) 7%, transparent) 55%,
+    transparent
+  );
+  transition: opacity 0.6s ease;
+}
+.credential-scene[data-active='true'] {
+  opacity: 1;
+  transition: opacity 0.9s ease 0.12s;
+}
+.credential-scene svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 1;
+  opacity: 0.2;
+  mask-image: radial-gradient(ellipse 50% 50%, #000 25%, transparent 96%);
+}
+.credential-badge {
+  position: absolute;
+  inset: 0;
+  font-size: var(--badge);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(var(--side) * 58%)) rotateY(calc(var(--side) * 16deg)) scale(0.94);
+  transition:
+    transform 0.42s cubic-bezier(0.4, 0, 0.5, 1),
+    opacity 0.2s ease,
+    visibility 0s 0.42s;
+}
+.credential-badge[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 0.72, 0.18, 1),
+    opacity 0.28s ease 0.06s;
+}
+/* At this size the metal shows its side, lit from the upper left. */
+.credential-badge .badge {
+  transform: rotateX(9deg) rotateY(-13deg);
+  box-shadow:
+    0.004em 0.006em 0 #b9ad99,
+    0.008em 0.012em 0 #8f8473,
+    0.012em 0.018em 0 #756b5c,
+    0.016em 0.024em 0 #62594c,
+    0.02em 0.03em 0 #51493f,
+    0.024em 0.036em 0 #3f3931,
+    0.05em 0.1em 0.09em #000c,
+    0.1em 0.24em 0.3em #000b;
+  transition:
+    transform 0.7s cubic-bezier(0.22, 0.72, 0.18, 1),
+    --turn 0.9s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.credential-badge:hover .badge {
+  transform: rotateX(3deg) rotateY(9deg);
+}
+/* One reflection crosses the metal as the pin arrives. */
+.credential-badge[data-active='false'] .badge {
+  --turn: -60deg;
+}
+.credential-badge .badge:after {
+  background-position: 115% 0;
+  transition: none;
+}
+.credential-badge[data-active='true'] .badge:after {
+  background-position: -15% 0;
+  transition: background-position 0.6s cubic-bezier(0.35, 0.3, 0.3, 1) 0.2s;
+}
+.credential-words {
+  position: relative;
+  display: grid;
+  width: 100%;
+  margin-top: 5.4dvh;
+}
+.credential-words > div {
+  grid-area: 1/1;
+  opacity: 0;
+  transform: translateX(calc(var(--side) * 3.4vw));
+  transition:
+    transform 0.7s cubic-bezier(0.22, 0.72, 0.18, 1),
+    opacity 0.24s ease;
+}
+.credential-words > div[data-active='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.7s cubic-bezier(0.22, 0.72, 0.18, 1) 0.05s,
+    opacity 0.45s ease 0.16s;
+}
+.credential-words strong {
+  display: block;
+  font-size: clamp(23px, min(2.25vw, 4.4dvh), 46px);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.credential-words span {
+  display: block;
+  margin-top: 0.75em;
+  font-size: clamp(13.5px, 1.02vw, 20px);
+  color: #9da0aa;
+}
+.credential .badge-row {
+  justify-content: center;
+  margin-top: 0;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4.2dvh 0 14px;
+}
+.credential-picker:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffffff2e 22% 78%, transparent);
+}
+.credential .badge-mark {
+  bottom: 0;
+}
+.portfolio .credential .badge-link:not([aria-current], :hover, :focus-visible) {
+  opacity: 0.6;
+}
+.portfolio .credential-words p {
+  max-width: 31em;
+  margin: 1.1em auto 0;
+  font-size: clamp(14px, 1.08vw, 21px);
+  line-height: 1.6;
+  color: #c9cbd2;
+  text-wrap: balance;
+}
+.credential-picker {
+  position: relative;
+  width: min(100%, 27vw);
+  margin-top: 5dvh;
+}
+.credential-count {
+  position: absolute;
+  left: calc(50% + var(--size) * 1.5 + clamp(16px, 1.5vw, 30px) * 2);
+  bottom: calc(14px + var(--size) / 2);
+  translate: 0 50%;
+  white-space: nowrap;
+  font-size: clamp(12px, 0.86vw, 17px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: #7f828c;
+}
+.credential-count b {
+  font-weight: 600;
+  color: #d9dbe1;
+  animation: fade 0.35s;
+}
+@media (orientation: portrait) {
+  .credential-stage {
+    --badge: clamp(130px, min(46vw, 28dvh), 300px);
+  }
+  .credential-scene {
+    width: min(100vw, 70dvh);
+  }
+  .credential-picker {
+    width: min(100%, 420px);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .portfolio.credential-panel {
+    inset-block: 58px 6px;
+    padding: 0;
+  }
+  .credential-stage {
+    --badge: 104px;
+  }
+  .credential-words {
+    margin-top: 14px;
+  }
+  .credential-words strong {
+    font-size: 19px;
+  }
+  .credential-words span {
+    margin-top: 3px;
+  }
+  .portfolio .credential-words p {
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .credential :is(.badge-row, .credential-picker) {
+    --size: 40px;
+  }
+  .credential-picker {
+    margin-top: 8px;
+  }
+  .credential .badge-row {
+    padding: 9px 0 8px;
+  }
+  .credential-count {
+    bottom: 28px;
+  }
+}

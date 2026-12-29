@@ -1,0 +1,317 @@
+/* The room settings change at once. Only the parts that emit light fade between
+   them, each on its own layer. Animating the settings themselves would restyle
+   the entire room on every frame. */
+.world .cove,
+.world .corner:before {
+  will-change: opacity;
+  transition:
+    background-color 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease-out;
+}
+.world {
+  --output: calc(var(--level) * var(--power));
+}
+.remote {
+  position: absolute;
+  z-index: 9;
+  right: max(2.7vw, 16px);
+  bottom: max(3dvh, env(safe-area-inset-bottom), 15px);
+}
+.bulb {
+  width: 45px;
+  min-height: 45px;
+  padding: 0;
+  background: #101115bb;
+  box-shadow: 0 5px 18px #0005;
+}
+.bulb[aria-expanded='true'] {
+  border-color: #ffffff85;
+}
+.light-panel {
+  position: absolute;
+  bottom: 56px;
+  right: 0;
+  width: min(303px, 90vw);
+  max-height: calc(94dvh - 65px);
+  overflow: auto;
+  padding: 18px 20px;
+  border: 1px solid #ffffff29;
+  border-radius: 20px;
+  background: #14151aeb;
+  box-shadow: 0 14px 45px #0008;
+  font-size: 13px;
+}
+.setting,
+.swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.setting strong {
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.setting span {
+  color: #bbb;
+  font-variant-numeric: tabular-nums;
+}
+.light-panel button {
+  padding: 0;
+  border: 0;
+  background: none;
+  min-height: 40px;
+}
+.power {
+  width: 43px;
+  position: relative;
+}
+.power:before {
+  content: '';
+  position: absolute;
+  inset: 8px 0;
+  background: #505055;
+  border-radius: 15px;
+}
+.power i {
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  transform: translateX(-9px);
+  transition: transform 0.18s;
+}
+.power[aria-checked='true']:before {
+  background: #eee;
+}
+.power[aria-checked='true'] i {
+  transform: translateX(9px);
+  background: #17181b;
+}
+.swatches {
+  margin: 11px -6px 21px;
+}
+.swatches button {
+  flex: 1;
+}
+.swatches i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px #ffffff50;
+}
+.swatches {
+  position: relative;
+}
+.swatches i {
+  transition: scale 0.18s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.swatches button:hover i {
+  scale: 1.1;
+}
+.light-panel button:active {
+  transform: none;
+}
+.swatches button:active i {
+  scale: 0.8;
+  transition-duration: 0.09s;
+}
+/* One ring moves between the colors instead of blinking from one to another. */
+.pick {
+  position: absolute;
+  left: calc((var(--pick, 0) + 0.5) * 100% / 6);
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px;
+  border: 2px solid #eee;
+  border-radius: 50%;
+  box-shadow: 0 0 16px 1px color-mix(in srgb, var(--pick-color, transparent) 60%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    left 0.32s cubic-bezier(0.3, 1.25, 0.45, 1),
+    box-shadow 0.4s,
+    opacity 0.2s,
+    scale 0.25s;
+}
+.pick[data-shown='true'] {
+  opacity: 1;
+  scale: 1;
+}
+.power:active i {
+  width: 22px;
+  transition-duration: 0.09s;
+}
+.power i {
+  transition:
+    transform 0.24s cubic-bezier(0.3, 1.25, 0.45, 1),
+    width 0.15s,
+    background 0.2s;
+}
+.power:before {
+  transition: background 0.24s;
+}
+.light-panel .restore:active {
+  transform: scale(0.97);
+}
+/* The panel grows out of the bulb. */
+.light-panel {
+  transform-origin: calc(100% - 22px) calc(100% + 34px);
+  animation: panel-out 0.24s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+@keyframes panel-out {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+.bulb .rays {
+  transform-origin: 50% 42%;
+  transition:
+    scale 0.28s cubic-bezier(0.3, 1.25, 0.45, 1),
+    opacity 0.2s;
+}
+.bulb .glass {
+  transition: fill 0.3s;
+}
+.bulb[data-on='true'] .glass {
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.bulb[data-on='false'] .rays {
+  scale: 0.5;
+  opacity: 0;
+}
+/* A chosen color also reaches the wall and floor. The default look has none.
+   Each wash is painted once, then only its opacity changes. */
+.spill {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 150vw;
+  pointer-events: none;
+  opacity: var(--output);
+}
+.ground .spill {
+  inset: 0 auto auto calc(var(--middle) - 100vw);
+  width: 190vw;
+  height: 60%;
+}
+.spill span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.spill span[data-shown] {
+  opacity: 1;
+}
+.backdrop .spill span {
+  background: linear-gradient(
+    0deg,
+    transparent 22%,
+    color-mix(in srgb, currentColor 9%, transparent) 44%,
+    color-mix(in srgb, currentColor 26%, transparent) 70%,
+    transparent 70%
+  );
+}
+.ground .spill span {
+  background: linear-gradient(color-mix(in srgb, currentColor 13%, transparent), transparent);
+}
+.light-panel input {
+  width: 100%;
+  margin: 6px 0 14px;
+  accent-color: #fff;
+  cursor: pointer;
+  height: 28px;
+}
+.light-panel .restore {
+  width: 100%;
+  background: #ffffff09;
+  border: 1px solid #ffffff25;
+  font-size: 12px;
+}
+.restore:hover {
+  background: #ffffff18;
+}
+
+.cove {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  bottom: 70%;
+  height: 2px;
+  background: var(--accent);
+  opacity: calc(var(--output) * 0.58);
+  box-shadow:
+    0 0 5px 1px var(--accent),
+    0 1vh 3vh 0.6vh var(--accent);
+}
+.corner:after,
+.backdrop:after {
+  box-shadow: 0 -2px 6px #0008;
+}
+.world .ceiling {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(70% + 2px);
+  top: 0;
+  background: linear-gradient(#141518, #08090b 90%);
+}
+.world .wall-light {
+  opacity: var(--output);
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 46% 42% at 50% 48%,
+    color-mix(in srgb, var(--accent) 24%, transparent),
+    transparent 74%
+  );
+}
+.world .mount:before {
+  opacity: calc(var(--power) * 0.46);
+  background: radial-gradient(ellipse 50% 35% at 50% 35%, #ffdea575, transparent);
+}
+.world .mount i {
+  opacity: calc(var(--power) * 0.82);
+  box-shadow:
+    0 0.25vw 0.45vw #ffd28042,
+    0 -0.35vw 0.4vw #0008;
+}
+.world .corner .cove {
+  opacity: calc(var(--output) * 0.48);
+}
+.world .backdrop .cove {
+  opacity: calc(var(--output) * 0.58);
+}
+@media (orientation: portrait) {
+  .world {
+    --corner: 56vw;
+  }
+}
+@media (max-width: 520px) {
+  .light-panel {
+    width: min(286px, calc(100vw - 64px));
+    padding: 16px;
+  }
+}
+.corner:before {
+  background: var(--accent);
+  mask-image: radial-gradient(ellipse 45vw 37% at 10.8vw 38%, #000, transparent);
+  opacity: calc(var(--output) * 0.27);
+}
+@media (orientation: portrait) {
+  .cove {
+    bottom: 80%;
+  }
+  .world .ceiling {
+    bottom: calc(80% + 2px);
+  }
+}
+@media (min-width: 960px) and (min-height: 540px) and (orientation: landscape) {
+  main {
+    --default-accent: #35bb75;
+  }
+}

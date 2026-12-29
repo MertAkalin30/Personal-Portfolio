@@ -1,0 +1,289 @@
+/* The room starts in the dark: one layer for all of it and one for each third of
+   the wall. The camera script lifts them in turn, like lamps coming on. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+/* Leaving early clears the dark by itself, however busy the page is. */
+main:not([data-scene='intro']) .curtain {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.curtain span {
+  --dark: #050404d4;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #050404;
+  will-change: opacity;
+}
+.curtain span:nth-child(2) {
+  background: linear-gradient(90deg, var(--dark) 26%, transparent 48%);
+}
+.curtain span:nth-child(3) {
+  background: linear-gradient(90deg, transparent 26%, var(--dark) 48% 58%, transparent 80%);
+}
+.curtain span:nth-child(4) {
+  background: linear-gradient(90deg, transparent 58%, var(--dark) 80%);
+}
+
+/* The message rises out of the phone, in the gap between the jerseys, the desk
+   and the monitor. --phone-x and --phone-y are the top of the phone. */
+.welcome {
+  --spring: linear(
+    0,
+    0.05 3%,
+    0.33 10%,
+    0.75 20%,
+    0.98 28%,
+    1.03 35%,
+    1.04 41%,
+    1.01 55%,
+    0.999 70%,
+    1
+  );
+  --fill: #131b2b;
+  position: absolute;
+  z-index: 4;
+  left: 1.2vw;
+  top: 0;
+  width: max(12.9vw, 178px);
+  padding: 0.7em 0.5em 0.75em 0.95em;
+  border: 1px solid #8bb8e84d;
+  border-radius: 1.1em;
+  background: var(--fill);
+  box-shadow: 0 0.8em 2.2em #000a;
+  color: #eef2f9;
+  font-size: clamp(12.5px, 0.92vw, 19px);
+  line-height: 1.42;
+  translate: 0 calc(var(--phone-y, 60vh) - 100% - 14px);
+  transform-origin: var(--phone-x, 50%) calc(100% + 14px);
+  animation: arrive 0.8s 0.42s var(--spring) backwards;
+  transition:
+    opacity 0.7s,
+    visibility 0s 0.7s;
+}
+.welcome:after {
+  content: '';
+  position: absolute;
+  left: var(--phone-x, 50%);
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: solid #8bb8e84d;
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: 2px;
+  background: var(--fill);
+  rotate: 45deg;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+/* It arrives with the ring and not before. */
+main[data-scene='intro']:not([data-ringing]) .welcome {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.welcome[data-open='false'] {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.welcome p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.welcome button {
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  margin: -5px -1px 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #a3afc4;
+}
+.welcome button:hover {
+  background: #ffffff1a;
+  color: #fff;
+}
+.welcome button svg {
+  width: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* The phone buzzes twice against its stand and lights up the desk. */
+main[data-entrance][data-ringing] .phone {
+  animation: buzz 0.56s linear;
+}
+@keyframes buzz {
+  0%,
+  32%,
+  62%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+  5%,
+  15%,
+  25%,
+  67%,
+  77%,
+  87% {
+    translate: -0.07vw 0;
+    rotate: -0.7deg;
+  }
+  10%,
+  20%,
+  28%,
+  72%,
+  82%,
+  94% {
+    translate: 0.07vw 0;
+    rotate: 0.7deg;
+  }
+}
+main[data-entrance][data-ringing] .dock :is(.wallpaper, .notice) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.3s;
+}
+/* Far away, a plain picture does. Drawing the real one would hold up the camera. */
+main[data-entrance] .dock .wallpaper {
+  background: linear-gradient(160deg, #1b2f78, #080c26 45%, #1c2c84);
+}
+main[data-entrance] .dock .wallpaper svg {
+  display: none;
+}
+main[data-entrance] .dock :is(.wallpaper, .notice),
+main[data-entrance] .dock:before {
+  will-change: opacity;
+}
+.dock:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9%;
+  width: 420%;
+  height: 34%;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, #6f9cff80, #4a7bff2e 45%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+main[data-entrance][data-ringing] .dock:before {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+
+/* Each object answers once as the lights come up. */
+main[data-entrance][data-lit] .beacon:before,
+main[data-entrance][data-lit] .cabinet:before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  animation: answer 1.05s ease-in-out;
+}
+main[data-entrance][data-lit] .beacon {
+  opacity: 0.55;
+}
+main[data-entrance][data-lit] .beacon:before {
+  left: 50%;
+  top: 50%;
+  width: 2.6vw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(#a9cdf2, #2774ae88 26%, #2774ae2e 48%, transparent 70%);
+}
+main[data-entrance][data-lit] .cabinet:before {
+  inset: 0;
+  box-shadow:
+    0 0 1.6vw #2774ae66,
+    inset 0 0 0 1px #8bb8e855;
+}
+@keyframes answer {
+  45% {
+    opacity: 1;
+  }
+}
+
+/* The cabinet has the same kind of label as the other objects. */
+.cabinet > .cabinet-label {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(100% + 1vw);
+  transform: translate(-50%, 8px);
+  padding: 0.43em 1em;
+  border: 1px solid #ffffff45;
+  border-radius: 2em;
+  background: #101010eb;
+  font-size: clamp(18px, 1.62vw, 35px);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.24s,
+    transform 0.3s;
+}
+@media (hover: hover) {
+  .cabinet:hover > .cabinet-label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.cabinet:has(:focus-visible) > .cabinet-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Without the desk it stands on its own. */
+@media (max-width: 959px), (max-height: 539px), (orientation: portrait) {
+  .welcome {
+    inset: 70px 12px auto;
+    width: auto;
+    max-width: 400px;
+    margin: 0 auto;
+    font-size: 15px;
+    translate: none;
+    transform-origin: 50% 0;
+  }
+  .welcome:after {
+    display: none;
+  }
+  .welcome button {
+    width: 40px;
+    min-height: 40px;
+    margin: -8px -4px -6px 2px;
+  }
+}
+@media (max-height: 539px) and (orientation: landscape) {
+  .welcome {
+    inset: auto auto 10px 2.7vw;
+    width: 340px;
+    margin: 0;
+  }
+}

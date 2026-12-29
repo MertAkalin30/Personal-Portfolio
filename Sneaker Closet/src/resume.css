@@ -1,0 +1,141 @@
+.page-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+.carried .page-print + .page-print {
+  background: none;
+}
+/* The view that the paper scrolls in, once it is in front of the viewer. */
+.reading {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  outline: 0;
+  pointer-events: none;
+}
+.reading[data-settled] {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent 50px, #000 82px);
+}
+.reading .carried-resume {
+  top: max(84px, 10.5dvh);
+  left: 2.7vw;
+  width: min(54vw, 1080px);
+  height: auto;
+}
+/* Room below the last page. */
+.reading .carried-resume:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 1px;
+  height: 5dvh;
+}
+.reading[data-settled] .carried-resume {
+  pointer-events: auto;
+}
+.reading:focus-visible .carried-resume {
+  outline: 2px solid #8bb8e8;
+  outline-offset: 3px;
+}
+.more-pages {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  opacity: calc(4 * var(--away, 0) - 3);
+}
+.more-pages > div {
+  position: relative;
+  padding-top: 18px;
+}
+.more-pages > :last-child {
+  padding-bottom: 5dvh;
+}
+.more-pages img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 960px) and (orientation: landscape) {
+  .reader {
+    display: none;
+  }
+}
+.portfolio .reader-open {
+  display: block;
+  width: min(100%, 340px);
+  margin: 0 0 3vh;
+  padding: 0;
+  border: 0;
+  box-shadow: 0 14px 34px #000a;
+}
+.portfolio .reader button:after {
+  content: none;
+}
+.reader-open img {
+  display: block;
+  width: 100%;
+  background: #fff;
+}
+.reader dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0b0c10;
+}
+.reader dialog[open] {
+  animation: reader 0.35s cubic-bezier(0.22, 0.72, 0.18, 1);
+}
+@keyframes reader {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+}
+.reader-pages {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  outline: 0;
+}
+.reader-pages > div {
+  position: relative;
+  width: max(100%, 780px);
+}
+.reader-pages > div + div {
+  margin-top: 12px;
+}
+.reader-pages img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.portfolio .reader-close {
+  position: absolute;
+  right: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  border: 1px solid #ffffff38;
+  border-radius: 22px;
+  background: #12141af2;
+  color: #fff;
+}
+
+/* White paper in a dim room. */
+.carried-resume .page-print {
+  filter: brightness(0.95);
+}
