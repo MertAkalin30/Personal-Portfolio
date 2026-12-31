@@ -3,7 +3,7 @@ import { collection } from './collection'
 import { BoardBadges } from './Badge'
 import { Board, Dock, Label } from './Objects'
 import { JerseyPicture } from './Roster'
-import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { Slots } from './arrange'
 
@@ -46,6 +46,14 @@ export function Closet({
 }: Props) {
   const drag = useRef<Drag | null>(null)
   const dragged = useRef(false)
+  // Each press of the rug counts up, which starts the bear over. Zero is no bear.
+  const [cheer, setCheer] = useState(0)
+  useEffect(() => {
+    if (!cheer) return
+    const leave = setTimeout(() => setCheer(0), 4500)
+    return () => clearTimeout(leave)
+  }, [cheer])
+  if (cheer && !explore) setCheer(0)
 
   function down(event: PointerEvent<HTMLElement>, index: number) {
     dragged.current = false
@@ -212,8 +220,31 @@ export function Closet({
               <Label>Nature &amp; Travel</Label>
             </a>
           </div>
-          <div className="basket" aria-hidden="true">
-            <img src="/studio/basket.webp" alt="" draggable={false} />
+          <div className="basket" inert={!explore}>
+            <img src="/studio/basket.webp" width="1400" height="643" alt="" draggable={false} />
+            {explore && (
+              <a className="object-link balls" href="#sports" aria-label="Sports">
+                <Label>Sports</Label>
+              </a>
+            )}
+          </div>
+          {/* The floor runs on past the camera, where a browser cannot tell what
+              was pressed, so the rug is pressed through a plane of its own. */}
+          {explore && (
+            <button
+              className="rug-press"
+              aria-label="UCLA rug — Go Bruins!"
+              onClick={() => setCheer((count) => count + 1)}
+            />
+          )}
+          <div className="bruin" role="status">
+            {cheer > 0 && (
+              <div className="cheer" key={cheer}>
+                <img src="/studio/bear.webp" alt="A plush bear waving" draggable={false} />
+                <img className="paw" src="/studio/bear-arm.webp" alt="" draggable={false} />
+                <span>Go Bruins!</span>
+              </div>
+            )}
           </div>
           <div className="workspace">
             <div className="desk" />

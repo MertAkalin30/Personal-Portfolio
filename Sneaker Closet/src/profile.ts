@@ -1,5 +1,6 @@
 import { currentCredential } from './credentials'
 import { currentProject } from './projects'
+import { atWebsites } from './websites'
 
 export const titles = {
   about: 'About',
@@ -8,6 +9,7 @@ export const titles = {
   resume: 'Résumé',
   contact: 'Contact',
   nature: 'Nature & Travel',
+  sports: 'Sports',
 }
 export type Page = keyof typeof titles
 export const navigation: Page[] = ['about', 'projects', 'resume', 'contact']
@@ -125,13 +127,16 @@ export function currentJersey() {
 
 export function currentPage(): Page | null {
   const section =
-    currentJersey() || currentProject() || currentCredential()
+    currentJersey() || currentProject() || atWebsites() || currentCredential()
       ? location.hash.slice(1).split('/')[0]
       : location.hash.slice(1)
   return Object.hasOwn(titles, section) ? (section as Page) : null
 }
 
 export const profile = {
+  // Said when the visitor walks up to the basket of balls.
+  sports:
+    'I love playing basketball, am learning and improving at soccer, and have a great time playing fantasy football!',
   name: 'Mert',
   fullName: 'Mert Akalin',
   place: 'UCLA · Los Angeles',
@@ -140,19 +145,29 @@ export const profile = {
     'Welcome to my space! I’m Mert, a Business Economics student at UCLA. Feel free to look around.',
   // The panel beside the projects on the monitor.
   studies: 'UCLA · Business Economics',
-  about: [
-    "I'm a Business Economics student at UCLA with a strong interest in finance and entrepreneurship. I'm curious about how businesses grow and how AI can be used to solve real problems.",
-    "Outside of school, I'm usually building with AI, going on nature walks, watching the Warriors, or playing fantasy football.",
-  ],
+  // The first line is set large, the rest as text.
+  lede: "I'm a Business Economics student at UCLA with a strong interest in finance and entrepreneurship.",
+  about: "I'm curious about how businesses grow and how AI can be used to solve real problems.",
+  // The pictures are CC0 photographs, from Flickr and StockSnap.
   // Below the text above. Edit, add or remove entries as the focus changes.
   learning: [
     {
+      picture: '/projects/skill-finance.webp',
+      short: 'Finance',
       topic: 'Financial Analysis',
       text: 'Strengthening my understanding of accounting, valuation, and financial modeling.',
     },
     {
+      picture: '/projects/skill-ai.webp',
+      short: 'AI',
       topic: 'AI & Automation',
       text: 'Building tools with AI and experimenting with ways to improve business workflows.',
+    },
+    {
+      picture: '/projects/skill-web.webp',
+      short: 'Web',
+      topic: 'Web Design',
+      text: 'Designing and building interactive websites with motion and 3D.',
     },
   ],
   story: 'My personal story is coming soon.',

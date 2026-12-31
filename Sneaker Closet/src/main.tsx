@@ -165,6 +165,13 @@ function App() {
   const view = page === 'about' && !jersey ? 'projects' : page
   const [fromRoom, setFromRoom] = useState(false)
   const upright = useMedia('(orientation: portrait)')
+  // Turning a phone moves the desktop to its other place, where it starts afresh.
+  // The address knows what was open.
+  const [turned, turn] = useState(upright)
+  if (turned !== upright) {
+    turn(upright)
+    want(currentPlace())
+  }
   const desktop = useMedia('(min-width: 960px) and (orientation: landscape)')
   // The photographed cabinet has three equal shelves, so shoes can trade places.
   const roomy = useMedia('(min-width: 960px) and (min-height: 540px) and (orientation: landscape)')
@@ -652,7 +659,12 @@ function App() {
       {upright && <div className="flat-monitor">{screen}</div>}
       {!roomy && <div className="flat-landscape" aria-hidden="true" />}
       <Journal active={page === 'nature'} />
-      {page && view !== 'projects' && page !== 'nature' && (
+      {page === 'sports' && (
+        <p className="sports-say" role="status">
+          {profile.sports}
+        </p>
+      )}
+      {page && view !== 'projects' && page !== 'nature' && page !== 'sports' && (
         <Portfolio
           // Both galleries stay in place while what they show changes.
           key={page + !!credential}

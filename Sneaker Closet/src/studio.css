@@ -236,7 +236,9 @@
 }
 .landscape,
 .basket,
-.rug {
+.rug,
+.rug-press,
+.bruin {
   display: none;
 }
 .gallery,
@@ -615,7 +617,8 @@
   .landscape > i:nth-child(2) {
     left: 64%;
   }
-  .vista {
+  .vista,
+  .balls {
     inset: 0;
   }
   :is(.landscape:has(.vista:is(:hover, :focus-visible)), [data-page='nature'] .landscape)
@@ -646,6 +649,7 @@
     position: relative;
     display: block;
     width: 100%;
+    height: auto;
   }
   /* Shadow on the wall behind and on the floor beneath. */
   .basket:before {
@@ -677,5 +681,113 @@
       0 1.8dvh 3dvh 0.6dvh #000c,
       0 0 6dvh 1dvh #0008;
     filter: brightness(calc(0.3 + 0.42 * var(--power)));
+  }
+  .rug-press {
+    display: block;
+    position: absolute;
+    left: calc(50% - 197dvh);
+    top: calc(100% - var(--ground) + 19dvh);
+    width: 128dvh;
+    height: 50dvh;
+    transform-origin: 50% -19dvh;
+    transform: translateZ(calc(-1 * var(--depth))) rotateX(90deg);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .rug-press:focus-visible {
+    outline: 0.3dvh solid #fff9;
+  }
+  .world:has(.rug-press:is(:hover, :focus-visible)) .rug {
+    filter: brightness(calc(0.4 + 0.5 * var(--power)));
+  }
+  /* The bear stands upright on the middle of the rug. */
+  .bruin {
+    display: block;
+    position: absolute;
+    left: calc(50% - 133dvh);
+    bottom: var(--ground);
+    width: 25dvh;
+    transform: translateZ(calc(44dvh - var(--depth)));
+    pointer-events: none;
+  }
+  .cheer {
+    position: relative;
+    transform-origin: 50% 100%;
+    animation:
+      bear-arrives 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both,
+      bear-leaves 0.4s 4.1s ease-in forwards;
+  }
+  /* Its shadow on the wool. */
+  .cheer:before {
+    content: '';
+    position: absolute;
+    inset: auto 4% -3%;
+    height: 12%;
+    background: radial-gradient(closest-side, #000d, transparent);
+  }
+  .cheer img {
+    position: relative;
+    display: block;
+    width: 100%;
+    filter: brightness(calc(0.5 + 0.5 * var(--power)));
+  }
+  .cheer .paw {
+    position: absolute;
+    inset: 0;
+    transform-origin: 64% 48.1%;
+    animation: bear-waves 0.7s 0.45s ease-in-out 5;
+  }
+  .cheer span {
+    position: absolute;
+    bottom: 104%;
+    left: 50%;
+    translate: -50%;
+    white-space: nowrap;
+    padding: 0.35em 0.8em;
+    border: 0.25dvh solid #f2ae1c;
+    border-radius: 2em;
+    background: #0c4a88;
+    color: #ffd35c;
+    font: 800 3dvh 'Manrope Variable', sans-serif;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0.8dvh 2dvh #000a;
+    animation: cheer-pops 0.45s 0.25s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  }
+}
+@keyframes bear-arrives {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    translate: 0 8%;
+  }
+}
+@keyframes bear-leaves {
+  to {
+    opacity: 0;
+    scale: 0.7;
+    translate: 0 6%;
+  }
+}
+@keyframes bear-waves {
+  30% {
+    rotate: -16deg;
+  }
+  70% {
+    rotate: 12deg;
+  }
+}
+@keyframes cheer-pops {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cheer,
+  .cheer .paw,
+  .cheer span {
+    animation: none;
   }
 }

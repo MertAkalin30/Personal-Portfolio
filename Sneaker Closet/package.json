@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "photos": "node tools/collection-photos.mjs",
     "room": "node tools/room.mjs",
+    "bear": "node tools/bear.mjs",
     "jerseys": "node tools/jerseys.mjs",
     "cabinet": "node tools/cabinet.mjs",
     "resume": "node tools/resume.mjs",

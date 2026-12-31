@@ -13,6 +13,7 @@ const sections = [
   'gallery',
   'monitor',
   'showcase',
+  'websites',
   'badges',
   'desktop',
   'phone',
@@ -926,7 +927,7 @@ async function about() {
   const p = await open({ viewport: { width: 1440, height: 900 } })
   await arrived(p)
   const panel = p.locator('.desk-profile')
-  const lead = p.locator('.window')
+  const lead = p.locator('.window:not(.browser)')
   const current = (name) =>
     p.waitForFunction(
       (name) => document.querySelector('nav [aria-current=page]')?.textContent === name,
@@ -943,17 +944,22 @@ async function about() {
   await current('About')
   await focused(p)
   assert.deepEqual(await panel.locator('h2, p, h3, dt, dd').allTextContents(), [
-    'Mert Akalin',
     'UCLA · Business Economics',
-    "I'm a Business Economics student at UCLA with a strong interest in finance and entrepreneurship. I'm curious about how businesses grow and how AI can be used to solve real problems.",
-    "Outside of school, I'm usually building with AI, going on nature walks, watching the Warriors, or playing fantasy football.",
+    'Mert Akalin',
+    "I'm a Business Economics student at UCLA with a strong interest in finance and entrepreneurship.",
+    "I'm curious about how businesses grow and how AI can be used to solve real problems.",
     'Learning & Building',
-    'Financial Analysis',
-    'Strengthening my understanding of accounting, valuation, and financial modeling.',
-    'AI & Automation',
-    'Building tools with AI and experimenting with ways to improve business workflows.',
+    'Finance',
+    'Financial AnalysisStrengthening my understanding of accounting, valuation, and financial modeling.',
+    'AI',
+    'AI & AutomationBuilding tools with AI and experimenting with ways to improve business workflows.',
+    'Web',
+    'Web DesignDesigning and building interactive websites with motion and 3D.',
   ])
-  assert.equal(await panel.locator('a, button, img').count(), 0)
+  assert.deepEqual(await panel.locator('a').evaluateAll((all) => all.map((a) => a.hash)), [
+    '#nature',
+    '#projects/websites',
+  ])
   // The showcase is open beside it, though not in front.
   await lead.waitFor()
   assert.equal(await p.locator('.window[data-front], [data-icon=about]').count(), 0)
@@ -964,9 +970,28 @@ async function about() {
   assert(box.x > 900 && box.x + box.width < 1420 && box.y > 90, JSON.stringify(box))
   assert(box.y + box.height < 830, JSON.stringify(box))
   const whole = (p) =>
-    p.locator('.desk-profile > div').evaluate((el) => el.scrollHeight <= el.clientHeight + 1)
+    p.locator('.widgets').evaluate((el) => el.scrollHeight <= el.clientHeight + 1)
   assert(await whole(p), 'The panel scrolls')
   await snap(p, 'about-panel')
+  // The widgets change in place, and two of them lead somewhere.
+  await panel.locator('.sport').click()
+  assert.match(await panel.locator('.sport').innerText(), /Fantasy football/)
+  await panel.locator('.sport').click()
+  await panel.getByRole('button', { name: 'Web Design' }).click()
+  assert(await panel.locator('dd').last().isVisible())
+  await panel.locator('.sites').click()
+  await hash('#projects/websites')
+  await button(p, 'Close websites').click()
+  await p.click('nav a[href="#about"]')
+  await focused(p)
+  await panel.locator('.outdoors').click()
+  await hash('#nature')
+  await p.keyboard.press('Escape')
+  await p.waitForSelector('main:not([data-page])')
+  await pause(p, 1600)
+  await p.click('nav a[href="#about"]')
+  await focused(p)
+  await pause(p, 1600)
 
   // Windows keep to the left of it: opened, dragged, widened and maximized.
   const clear = async (what) => {
@@ -1000,7 +1025,7 @@ async function about() {
   for (const back of [
     () => lead.locator('h2').click(),
     () => p.click('nav a[href="#projects"]'),
-    () => p.click('[data-task]'),
+    () => p.click('[data-task="projects"]'),
   ]) {
     await p.click('nav a[href="#about"]')
     await hash('#about')
@@ -1066,10 +1091,11 @@ async function about() {
     if (width > 760 && height > 600) assert(await whole(small), 'The panel scrolls at ' + width)
     await snap(small, 'about-' + width)
     // The last line can be reached.
-    await small.locator('.desk-profile > div').evaluate((el) => (el.scrollTop = el.scrollHeight))
-    const last = await small.locator('.desk-profile dd').last().boundingBox()
-    assert(last.y + last.height <= a.y + a.height, 'The panel is cut off at ' + width)
-    await small.locator('.desk-profile > div').evaluate((el) => (el.scrollTop = 0))
+    const widgets = small.locator('.widgets')
+    await widgets.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    const last = await small.locator('.skills [data-chosen] dd').boundingBox()
+    assert(last.y + last.height <= a.y + a.height + 1, 'The panel is cut off at ' + width)
+    await widgets.evaluate((el) => (el.scrollTop = 0))
   }
   // A window fills a phone. About puts it away to show the panel.
   await small.setViewportSize({ width: 390, height: 844 })
@@ -1080,7 +1106,7 @@ async function about() {
   await small.locator('.window').waitFor({ state: 'hidden' })
   await focused(small)
   await small.waitForFunction(() => location.hash === '#about')
-  await small.locator('[data-task]').tap()
+  await small.locator('[data-task="projects"]').tap()
   await small.waitForSelector('.window[data-front]')
   await small.waitForFunction(() => location.hash === '#projects/lead-finder')
   await small.close()
@@ -1610,7 +1636,7 @@ async function monitor() {
   await arrived(p)
   const win = p.locator('.window')
   const icon = (id) => p.locator(`[data-icon="${id}"]`)
-  const task = p.locator('[data-task]')
+  const task = p.locator('[data-task="projects"]')
   const lead = 'lead-finder'
   const hash = (want) => p.waitForFunction((want) => location.hash === want, want)
   const front = () => p.locator('.window[data-front]').waitFor()
@@ -1651,7 +1677,10 @@ async function monitor() {
     'Desktop',
   )
   assert.equal(await p.locator('.portfolio').count(), 0)
-  assert.deepEqual(await p.locator('.desk-icons li').allInnerTexts(), ['Lead Finder'])
+  assert.deepEqual(await p.locator('.desk-icons li').allInnerTexts(), [
+    'Lead Finder',
+    'Creative Websites',
+  ])
   await snap(p, 'monitor-home')
 
   // The showcase is open, with the only project and so without a sidebar.
@@ -1667,7 +1696,14 @@ async function monitor() {
   assert(await pictures.evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth)))
   const picture = await pictures.first().boundingBox()
   assert(picture.width > 640, 'Preview ' + picture.width)
-  await button(p, 'Interview Prep').click()
+  await button(p, 'Firm Outreach').click()
+  // The picture opens full size, and Escape closes only that.
+  await button(p, 'Enlarge picture').click()
+  await p.locator('.lightbox[open] img').waitFor()
+  await snap(p, 'showcase-enlarged')
+  await p.keyboard.press('Escape')
+  await p.locator('.lightbox').waitFor({ state: 'detached' })
+  assert.match(p.url(), /#projects/)
   await pause(p, 600)
   near(await pictures.last().boundingBox(), picture, 1, 'Second preview')
   await snap(p, 'monitor-windows')
@@ -1676,7 +1712,7 @@ async function monitor() {
   await button(p, 'Minimize projects').click()
   await win.waitFor({ state: 'hidden' })
   await hash('#projects')
-  await p.waitForFunction(() => document.activeElement.matches('[data-task]'))
+  await p.waitForFunction(() => document.activeElement.matches('[data-task="projects"]'))
   await pause(p, 350)
   await snap(p, 'monitor-desktop')
   await icon(lead).click()
@@ -1842,7 +1878,7 @@ async function showcase() {
     contribution: 'Contribution ' + name,
     previews: [
       {
-        src: '/projects/lead-finder-prep.webp',
+        src: '/projects/lead-finder-outreach.webp',
         alt: 'A test',
         caption: 'Test',
         ...(n && { video: '/projects/test-film.webm' }),
@@ -1866,7 +1902,7 @@ async function showcase() {
   assert.equal(patched, 1)
   const items = p.locator('.project-list button')
   assert.deepEqual(await items.allInnerTexts(), ['Test One', 'Test Two', 'Lead Finder'])
-  assert.equal(await p.locator('.desk-icons button').count(), 3)
+  assert.equal(await p.locator('.desk-icons button').count(), 4)
   const shown = p.locator('.project:not([data-away])')
   const chosen = async (name) => {
     assert.equal(await p.locator('.project-list [aria-current]').innerText(), name)
@@ -1922,6 +1958,68 @@ async function showcase() {
     await snap(p, 'showcase-many-' + width)
   }
   await p.close()
+}
+// The gallery, with a website of the tests' own beside the real ones.
+async function websites() {
+  const extra = [
+    { id: 'one', liveUrl: 'https://example.com/', status: 'live' },
+    { id: 'later', status: 'coming-soon' },
+  ].map((site) => ({
+    name: 'Site ' + site.id,
+    description: 'About ' + site.id,
+    category: 'Test',
+    ...site,
+  }))
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  latest = p
+  p.setDefaultTimeout(12000)
+  p.on('pageerror', (e) => errors.push(e.message))
+  await p.context().route('https://example.com/', (route) => route.fulfill({ body: 'One' }))
+  let patched = 0
+  await p.route(/\/(assets\/index-.*\.js|src\/websites\.ts)/, async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(
+      /\[\s*\{\s*id: ?["'`]off-season["'`]/,
+      (found) => {
+        patched++
+        return '[' + JSON.stringify(extra).slice(1, -1) + ',' + found.slice(1)
+      },
+    )
+    await route.fulfill({ response, body })
+  })
+  await p.goto(url + '#projects/websites', { timeout: 40000 })
+  await p.locator('.ready').waitFor({ timeout: 40000 })
+  assert.equal(patched, 1)
+  await p.locator('.site-card').first().waitFor()
+  await pause(p, 1500)
+  assert.deepEqual(await p.locator('.site-card h3').allInnerTexts(), [
+    ...extra.map(({ name }) => name),
+    'OFF SEASON',
+    'Huracán EVO: The Art of Motion',
+  ])
+  assert.equal(await p.locator('iframe').count(), 0)
+  await snap(p, 'websites-gallery')
+  // The whole card opens its site in a tab of its own.
+  const [tab] = await Promise.all([
+    p.waitForEvent('popup'),
+    p.mouse.click(...(await center(p.locator('.site-card').first()))),
+  ])
+  await tab.waitForURL('https://example.com/')
+  await tab.close()
+  assert.match(p.url(), /#projects\/websites$/)
+  assert.equal(await p.locator('[data-site="later"]').count(), 0)
+  await button(p, 'Minimize websites').click()
+  await at(p, '#projects/lead-finder')
+  await p.click('[data-task="websites"]')
+  await at(p, '#projects/websites')
+  await button(p, 'Close websites').click()
+  await p.waitForFunction(() => document.activeElement.dataset.icon === 'websites')
+  await p.close()
+}
+const at = (p, want) => p.waitForFunction((want) => location.hash === want, want)
+const center = async (locator) => {
+  const box = await locator.boundingBox()
+  return [box.x + box.width / 2, box.y + box.height / 2]
 }
 async function badges() {
   const p = await open({ viewport: { width: 1440, height: 900 } })
@@ -2135,6 +2233,7 @@ try {
   if (run('gallery')) await gallery()
   if (run('monitor')) await monitor()
   if (run('showcase')) await showcase()
+  if (run('websites')) await websites()
   if (run('badges')) await badges()
   if (run('desktop')) await desktop()
   if (run('phone')) await phoneTour()
@@ -2169,6 +2268,7 @@ try {
       }
     })
     .catch(() => 'page unavailable')
+  console.log(error.message)
   console.log('Failed while', state, errors)
   await snap(latest, 'failure-' + (only ?? 'all')).catch(() => {})
   throw error

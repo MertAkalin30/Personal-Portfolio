@@ -9,7 +9,10 @@ import {
 } from 'react'
 import { currentJersey, currentPage, profile, titles } from './profile'
 import { currentProject, projects, type Project } from './projects'
+import { Browser, type BrowserState } from './Browser'
+import { atWebsites, gallery, websites } from './websites'
 import './desktop.css'
+import './websites.css'
 
 type Box = { x: number; y: number; w: number; h: number }
 
@@ -18,9 +21,10 @@ const me = 'about'
 export const addressOf = (id?: string) =>
   id === me ? '#about' : '#projects' + (id ? '/' + id : '')
 // A new object for every visit, so that the same address can ask again.
-export const currentPlace = () => ({
-  id: currentPage() === 'about' && !currentJersey() ? me : currentProject()?.id,
-})
+export const currentPlace = () => {
+  if (atWebsites()) return { id: gallery, sites: true }
+  return { id: currentPage() === 'about' && !currentJersey() ? me : currentProject()?.id }
+}
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n))
 const smallest = { w: 380, h: 280 }
 
@@ -109,7 +113,13 @@ function Glyph({ d }: { d: string }) {
   )
 }
 
+// The pictures of the sites that cross-fade on their widget.
+const shots = websites.flatMap((site) => (site.thumbnail ? [site.thumbnail] : []))
+
+// The profile, as widgets on the desktop.
 function Profile({ current }: { current: boolean }) {
+  const [skill, setSkill] = useState(0)
+  const [football, setFootball] = useState(false)
   return (
     <section
       className="desk-profile"
@@ -117,18 +127,64 @@ function Profile({ current }: { current: boolean }) {
       tabIndex={-1}
       data-current={current || undefined}
     >
-      <div>
-        <h2 id="desk-name">{profile.fullName}</h2>
-        <p className="studies">{profile.studies}</p>
-        {profile.about.map((text) => (
-          <p key={text}>{text}</p>
-        ))}
+      <div className="widgets">
+        <div className="widget who">
+          <p className="studies">{profile.studies}</p>
+          <h2 id="desk-name">{profile.fullName}</h2>
+          <p>{profile.lede}</p>
+          <p>{profile.about}</p>
+        </div>
+        <button
+          className="widget sport"
+          data-football={football || undefined}
+          onClick={() => setFootball(!football)}
+        >
+          {football ? (
+            <img src="/projects/fantasy-football.webp" alt="" draggable={false} />
+          ) : (
+            <img className="logo" src="/studio/warriors.svg" alt="" draggable={false} />
+          )}
+          <span>{football ? 'Fantasy football' : 'I love watching the Warriors'}</span>
+          <small>Tap for {football ? 'basketball' : 'football'}</small>
+        </button>
+        <a className="widget outdoors" href="#nature">
+          <img src="/studio/alps.webp" alt="" draggable={false} />
+          <span>Nature walks</span>
+          <small>Open the journal</small>
+        </a>
+        <a className="widget sites" href={'#projects/' + gallery}>
+          {shots.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              draggable={false}
+              style={{ animationDelay: i * 5 + 's' }}
+            />
+          ))}
+          <span>Creative Websites</span>
+          <small>Open the gallery</small>
+        </a>
         <h3>Learning &amp; Building</h3>
-        <dl>
-          {profile.learning.map(({ topic, text }) => (
-            <div key={topic}>
-              <dt>{topic}</dt>
-              <dd>{text}</dd>
+        <dl className="skills">
+          {profile.learning.map(({ picture, short, topic, text }, i) => (
+            <div key={topic} data-chosen={i === skill || undefined}>
+              <dt>
+                <button
+                  className="widget"
+                  aria-pressed={i === skill}
+                  aria-label={topic}
+                  onClick={() => setSkill(i)}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && setSkill(i)}
+                >
+                  <img src={picture} alt="" draggable={false} />
+                  <span>{short}</span>
+                </button>
+              </dt>
+              <dd>
+                <strong>{topic}</strong>
+                {text}
+              </dd>
             </div>
           ))}
         </dl>
@@ -150,8 +206,13 @@ function Showcased({
   const { name, description, contribution, tools, previews } = project
   const { video, src, alt } = previews[still]
   const player = useRef<HTMLVideoElement>(null)
+  // The picture, full size. A modal dialog is drawn above the room and its
+  // camera, so it stays sharp.
+  const [big, setBig] = useState(false)
   useEffect(() => {
-    if (!playing) player.current?.pause()
+    if (playing) return
+    player.current?.pause()
+    setBig(false)
   }, [playing])
   return (
     <article
@@ -184,6 +245,11 @@ function Showcased({
               preload="none"
             />
           )}
+          {!video && (
+            <button className="enlarge" aria-label="Enlarge picture" onClick={() => setBig(true)}>
+              <span>Click to enlarge</span>
+            </button>
+          )}
         </div>
       </div>
       {previews.length > 1 && (
@@ -210,12 +276,33 @@ function Showcased({
           {!!tools?.length && <p className="tools">{tools.join(', ')}</p>}
         </div>
       </div>
+      {big && (
+        <dialog
+          className="lightbox"
+          aria-label={alt}
+          ref={(node) => {
+            if (node && !node.open) node.showModal()
+          }}
+          onClose={() => setBig(false)}
+          onClick={() => setBig(false)}
+          // Escape closes the picture and nothing behind it.
+          onKeyDown={(event) => event.key === 'Escape' && event.stopPropagation()}
+        >
+          <img src={src} alt={alt} draggable={false} />
+          <button aria-label="Close picture">Close</button>
+        </dialog>
+      )}
     </article>
   )
 }
 
 const edges = ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se']
 const heading = '.project:not([data-away]) h2'
+// What stands on the desktop: the projects, and the way to the websites.
+const shortcuts = [
+  ...projects.map(({ id, name, icon }) => ({ id, name, icon })),
+  { id: gallery, name: 'Creative Websites', icon: '/projects/websites.svg' },
+]
 
 // The computer on the desk. It is laid out at the size of the view, which it
 // fills once the camera arrives, and scaled down to fit the monitor until then.
@@ -228,14 +315,14 @@ export function Desktop({
   active: boolean
   // The room has loaded and its entrance is over.
   quiet: boolean
-  // The project to show, the profile, or none for the showcase as it was.
-  wanted: { id?: string }
-  // Hears which project is in front, or that the profile has the attention.
+  // The project to show, the profile, the websites, or none for the showcase as it was.
+  wanted: ReturnType<typeof currentPlace>
+  // Hears what is in front: a project, a website, their gallery or the profile.
   follow: (id?: string) => void
 }) {
   const root = useRef<HTMLDivElement>(null)
   const showcase = useRef<HTMLElement>(null)
-  const task = useRef<HTMLButtonElement>(null)
+  const browser = useRef<HTMLElement>(null)
   const [state, setState] = useState<'new' | 'open' | 'minimized' | 'closed'>('new')
   // The project on show, and the one that fades out behind it.
   const [shown, setShown] = useState<{ id: string; last?: string }>({ id: projects[0].id })
@@ -244,6 +331,10 @@ export function Desktop({
   const [maximized, setMaximized] = useState(false)
   // From the middle of the window to its button in the taskbar.
   const [away, setAway] = useState({ x: 0, y: 0 })
+  // The browser covers the desktop, so it is in front whenever it is open.
+  const [web, setWeb] = useState<BrowserState>('new')
+  const [webAway, setWebAway] = useState({ x: 0, y: 0 })
+  const surfing = web === 'open'
   const [selected, select] = useState<string | null>(null)
   const [icons, setIcons] = useState<Record<string, { x: number; y: number }>>({})
   const [small, setSmall] = useState(compact)
@@ -251,8 +342,8 @@ export function Desktop({
   // While the profile has the attention, the window is not in front.
   const [about, setAbout] = useState(false)
   const open = state === 'open'
-  const front = open && !about
-  const place = about ? me : open ? shown.id : undefined
+  const front = open && !about && !surfing
+  const place = surfing ? gallery : about ? me : open ? shown.id : undefined
   const project = projects.find(({ id }) => id === shown.id)!
   const box = placed ?? home()
   const full = maximized || small
@@ -266,19 +357,35 @@ export function Desktop({
     if (id) pick(id)
     focus.current = heading
     setAbout(false)
+    minimizeBrowser()
     setState('open')
   }, [])
-  function minimize() {
-    const button = task.current!.getBoundingClientRect()
-    const frame = showcase.current!.getBoundingClientRect()
+  // From the middle of a window to its button in the taskbar.
+  function wayTo(name: string, window: HTMLElement) {
+    const button = root.current!.querySelector(`[data-task="${name}"]`)!.getBoundingClientRect()
+    const frame = window.getBoundingClientRect()
     const scale = root.current!.getBoundingClientRect().width / root.current!.offsetWidth
-    focus.current = '[data-task]'
-    setAway({
+    return {
       x: (button.x + button.width / 2 - frame.x - frame.width / 2) / scale,
       y: (button.y + button.height / 2 - frame.y - frame.height / 2) / scale,
-    })
+    }
+  }
+  function minimize() {
+    focus.current = '[data-task="projects"]'
+    setAway(wayTo('projects', showcase.current!))
     setState('minimized')
   }
+  // Whatever else comes forward puts the browser away, with its website as it was.
+  function minimizeBrowser() {
+    if (browser.current?.dataset.state !== 'open') return
+    setWebAway(wayTo(gallery, browser.current))
+    setWeb('minimized')
+  }
+  const browse = useCallback(() => {
+    focus.current = '.browser h2'
+    setAbout(false)
+    setWeb('open')
+  }, [])
   function close() {
     focus.current = `[data-icon="${shown.id}"]`
     setState('closed')
@@ -308,14 +415,24 @@ export function Desktop({
   // A visit opens the showcase. The link to About turns to the profile, with the
   // showcase beside it unless the visitor has put that away.
   const expected = useRef<string | undefined>(undefined)
+  const visiting = useRef(false)
   useLayoutEffect(() => {
+    const returning = active && !visiting.current
+    visiting.current = active
     expected.current = wanted.id
     setAbout(active && wanted.id === me)
     if (!active) return
+    if (wanted.sites) return browse()
+    // From the room, the websites are still where the visitor left them.
+    if (!wanted.id && returning && browser.current?.dataset.state === 'open') {
+      focus.current = '.browser h2'
+      return
+    }
     if (wanted.id !== me) return show(wanted.id)
+    minimizeBrowser()
     if (!compact()) setState((now) => (now === 'new' ? 'open' : now))
     focus.current = '.desk-profile'
-  }, [active, wanted, show])
+  }, [active, wanted, show, browse])
   // On a phone the window covers the profile, so it makes way.
   useLayoutEffect(() => {
     if (!small || !about || !open) return
@@ -384,8 +501,8 @@ export function Desktop({
         <h1 className="unseen" tabIndex={-1} id={active ? 'page-title' : undefined}>
           {about ? titles.about : titles.projects}
         </h1>
-        <ul className="desk-icons" aria-label="Desktop">
-          {projects.map(({ id, name, icon }) => {
+        <ul className="desk-icons" aria-label="Desktop" inert={surfing}>
+          {shortcuts.map(({ id, name, icon }) => {
             const at = icons[id]
             return (
               <li key={id}>
@@ -397,6 +514,7 @@ export function Desktop({
                   onClick={() => {
                     // The click that ends a drag does not open anything.
                     if (dragged.current) dragged.current = false
+                    else if (id === gallery) browse()
                     else show(id)
                   }}
                 >
@@ -417,7 +535,7 @@ export function Desktop({
           data-full={full || undefined}
           data-front={front || undefined}
           aria-label="Project showcase"
-          inert={!open}
+          inert={!open || surfing}
           style={
             {
               ...(!full && { left: box.x, top: box.y, width: box.w, height: box.h }),
@@ -486,7 +604,7 @@ export function Desktop({
                         key={item.id}
                         project={item}
                         away={item !== project}
-                        playing={active && open && item === project}
+                        playing={active && open && !surfing && item === project}
                       />
                     ))}
               </div>
@@ -520,10 +638,25 @@ export function Desktop({
             ))}
         </section>
 
+        {web !== 'new' && (
+          <Browser
+            ref={browser}
+            state={web}
+            away={webAway}
+            minimize={() => {
+              minimizeBrowser()
+              focus.current = `[data-task="${gallery}"]`
+            }}
+            close={() => {
+              focus.current = `[data-icon="${gallery}"]`
+              setWeb('closed')
+            }}
+          />
+        )}
+
         <div className="taskbar">
           <div className="tasks" role="group" aria-label="Taskbar">
             <button
-              ref={task}
               data-task="projects"
               data-running={open || state === 'minimized' || undefined}
               aria-pressed={front}
@@ -532,6 +665,16 @@ export function Desktop({
               onClick={() => (front ? minimize() : show())}
             >
               <img src={project.icon} alt="" draggable={false} />
+            </button>
+            <button
+              data-task={gallery}
+              data-running={surfing || web === 'minimized' || undefined}
+              aria-pressed={surfing}
+              aria-label="Creative Websites"
+              title="Creative Websites"
+              onClick={() => (surfing ? minimizeBrowser() : browse())}
+            >
+              <img src="/projects/websites.svg" alt="" draggable={false} />
             </button>
           </div>
           <Clock />

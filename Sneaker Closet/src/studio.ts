@@ -13,6 +13,9 @@ const headerSpace = (height: number) => Math.max(56, Math.min(height * 0.09, 110
 // The photograph stays in its frame. The screen fills the view, so its frame is
 // in sight all the way there and leaves at the last moment.
 function closeUp(panel: HTMLElement, width: number, height: number) {
+  // The basket leaves room beneath it for what is said about it.
+  if (panel.matches('.basket'))
+    return Math.min((width * 0.6) / panel.offsetWidth, (height * 0.5) / panel.offsetHeight)
   if (panel.matches('.monitor-panel'))
     return 1.012 * Math.max(width / panel.offsetWidth, height / panel.offsetHeight)
   return Math.min(
@@ -33,10 +36,10 @@ function frameObject(
 ): Pose | null {
   // The resume and phone come to the viewer, so the camera stays further back.
   const small = page === 'resume' || page === 'contact'
-  if (page === 'projects' || page === 'nature') {
+  if (page === 'projects' || page === 'nature' || page === 'sports') {
     // Straight in front of it.
     const panel = world.querySelector<HTMLElement>(
-      page === 'nature' ? '.landscape' : '.monitor-panel',
+      page === 'nature' ? '.landscape' : page === 'sports' ? '.basket' : '.monitor-panel',
     )!
     if (!panel.offsetWidth) return null
     // Up close, the rounding of offsetLeft would show as several pixels.
@@ -51,11 +54,14 @@ function frameObject(
       y += exact(part, 'top', part.offsetTop)
     }
     const zoom = closeUp(panel, width, height)
-    const above = page === 'nature' ? headerSpace(height) - height * 0.03 : 0
+    const above =
+      page === 'nature' ? headerSpace(height) - height * 0.03 : page === 'sports' ? -height * 0.2 : 0
+    // How far in front of the wall it stands, in hundredths of the width.
+    const out = page === 'sports' ? 0.02 : 0.01
     return {
       x: -x,
       y: -y + above / 2 / zoom,
-      z: lens * (1 - 1 / zoom) - width * 0.01,
+      z: lens * (1 - 1 / zoom) - width * out,
       yaw: 0,
     }
   }
@@ -183,7 +189,7 @@ export function useStudio(
     const moving = start && (page !== start.page || jersey !== start.jersey || skipped)
     // Into or out of the monitor or the landscape.
     const close =
-      moving && !travel && [page, start.page].some((at) => at === 'projects' || at === 'nature')
+      moving && !travel && [page, start.page].some((at) => at === 'projects' || at === 'nature' || at === 'sports')
     const sidestep = moving && page === 'about' && start.page === page && jersey && start.jersey
     const duration = intro ? 2100 : skipped ? 450 : close ? 1250 : moving ? 980 : 1750
     // Turning around mid-walk retraces the same path from the same point. The

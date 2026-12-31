@@ -23,13 +23,17 @@ Projects are listed in `src/projects.ts`. Each takes an `id`, a `name`, an `icon
 
 The monitor is the Projects page. Selecting it moves the camera until the screen fills the view, and the desktop in `src/Desktop.tsx` runs on the screen itself, with the project showcase open. The showcase can be dragged, resized, minimized, maximized and closed, and icons can be dragged about. The taskbar button and the desktop icons bring it back. `/#projects/<id>` opens a project directly. Escape returns to the room. On small screens the showcase always fills the space, and portrait screens open the desktop without the desk. `npm run wallpaper` renders the wallpaper again.
 
+### Creative Websites
+
+The second icon on the desktop opens a gallery of websites, and each card opens its site in a new tab. The websites are listed in `src/websites.ts`. To add one, copy an entry and give it an `id`, a `name`, a `description`, a `category` and a `status` (`live`, `in-development` or `coming-soon`). A 16:10 `thumbnail` goes in `public/projects/`. Add `liveUrl` once the site is deployed. Until then its card has no link. `localUrl` stands in for a missing `liveUrl` under `npm run dev` only. `/#projects/websites` opens the gallery, so no project can have the id `websites`.
+
 The pins below the résumé come from `src/credentials.ts`. Each takes an `id`, a `name`, an `issuer`, a one-sentence `summary` and a `symbol`, with an optional `completed` date as `YYYY-MM-DD` or `YYYY-MM`. Colors and the original logo, from `public/logos/`, belong to the issuer. The symbols and the line work behind each badge are drawn in `src/Badge.tsx`. `/#resume/<id>` opens a credential directly.
 
 On desktop, objects in the room open the sections. Each jersey frame opens My Jersey Collection within About, the monitor opens the desktop with the projects, the bulletin board opens Résumé, the phone opens Contact and the Alps print opens Nature & Travel, a close view of the landscape with a travel journal. The wordmark and the header links work too. About zooms into the monitor and turns to the profile panel, which always stands on the right of the desktop. The showcase keeps to its left, except on small screens. The Learning & Building entries are the `learning` list. Its words are `fullName`, `studies`, `about` and `learning` in `src/profile.ts`. Each section has a direct link: `/#about`, `/#my-story`, `/#projects`, `/#resume`, `/#contact` and `/#nature`. Press Escape or select Back to room to return. Portrait screens omit the desk.
 
 The room uses the existing perspective camera in `src/studio.ts`. The monitor is styled in `src/studio.css`. The walnut, the alcove and the jersey sheet are kept in `assets/textures/`, and `npm run textures` compresses them into `public/studio/`.
 
-The basket of balls, the Alps print and the UCLA rug are images in `public/studio/` made by `tools/room.mjs`. Run `npm run room` with Chrome installed to rebuild them. The rug lies on the 3D floor plane in `src/studio.css`, so its artwork is flat and the camera supplies the perspective.
+The basket of balls, the Alps print and the UCLA rug are images in `public/studio/` made by `tools/room.mjs`. Run `npm run room` with Chrome installed to rebuild them. Selecting the rug brings out a plush bear with a cheer, drawn by `tools/bear.mjs` (`npm run bear`). The rug lies on the 3D floor plane in `src/studio.css`, so its artwork is flat and the camera supplies the perspective.
 
 The Alps print uses `assets/references/swiss-alps-winter.png`, a photograph supplied by the owner. Its source and permission for public redistribution have not been verified. Only the top and bottom are trimmed to fit the frame.
 
@@ -90,7 +94,7 @@ Run `npm run photos` with Chrome installed to rebuild these six local WebPs. `to
 
 Run `npm test` with Chrome installed. Set `BROWSER_CHANNEL=msedge` for installed Edge. Playwright starts a separate test server and saves screenshots in `.review/collection/`. The suite checks the room objects, contact actions, closet reveal, selection from every shelf, keyboard focus restoration, photo decoding, dragging, keyboard, rapid navigation, direct selection, focus and return, responsive layouts, reduced motion, emulated touch, console errors and HTTP failures. Motion checks need a computer that is not busy or low on battery.
 
-Run one section with `npm test -- motion`. The sections are `about`, `entrance`, `journal`, `gallery`, `monitor`, `showcase`, `badges`, `desktop`, `phone`, `flick`, `motion`, `objects`, `navigation` and `shelves`. Set `VERIFY_URL` to use a server that is already running.
+Run one section with `npm test -- motion`. The sections are `about`, `entrance`, `journal`, `gallery`, `monitor`, `showcase`, `websites`, `sites`, `badges`, `desktop`, `phone`, `flick`, `motion`, `objects`, `navigation` and `shelves`. Set `VERIFY_URL` to use a server that is already running.
 
 ## Previous experiments
 

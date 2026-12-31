@@ -30,14 +30,14 @@ export const projects: Project[] = [
     tools: ['Node.js', 'JavaScript', 'SQLite'],
     previews: [
       {
-        src: '/projects/lead-finder-clubs.webp',
-        alt: 'A table of campus clubs with their priority, application and networking progress',
-        caption: 'Club Recruiting',
+        src: '/projects/lead-finder-pipeline.webp',
+        alt: 'A list of finance internships with their deadlines, pay and review status',
+        caption: 'Internship Pipeline',
       },
       {
-        src: '/projects/lead-finder-prep.webp',
-        alt: 'A library of interview questions grouped by topic',
-        caption: 'Interview Prep',
+        src: '/projects/lead-finder-outreach.webp',
+        alt: 'A list of firms to contact, with their priority and a button that drafts a message',
+        caption: 'Firm Outreach',
       },
     ],
   },

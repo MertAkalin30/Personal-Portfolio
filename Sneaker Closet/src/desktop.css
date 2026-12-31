@@ -94,83 +94,299 @@
 }
 
 /* The profile, beside the space for windows. */
+/* The profile as widgets. Their type is sized from the space they have, so
+   that they fit any screen. No three-dimensional transforms here: they blur
+   the type. */
 .desk-profile {
   position: absolute;
   top: calc(var(--head) + 18px);
   right: var(--edge);
-  display: flex;
   width: var(--side);
-  max-height: calc(100% - var(--head) - var(--bar) - 36px);
-  border: 1px solid #ffffff1a;
-  border-radius: 16px;
+  height: min(100% - var(--head) - var(--bar) - 36px, var(--side) * 1.75);
+  container-type: size;
+  border-radius: 1.4em;
   outline: 0;
-  background: linear-gradient(165deg, #101a2bc7, #0a101bd6);
-  box-shadow: 0 18px 44px #0005;
-  transition: border-color 0.5s;
 }
-.desk-profile:is([data-current], :focus-visible) {
-  border-color: #5b9bd580;
-}
-.desk-profile > div {
-  flex: 1;
+.widgets {
+  --gap: 0.75em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(8em, 1.15fr) minmax(7em, 1fr) auto auto;
+  gap: var(--gap);
+  height: 100%;
   overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #ffffff40 transparent;
-  padding: clamp(26px, 4.4dvh, 46px) clamp(26px, 2.5vw, 42px);
+  scrollbar-width: none;
+  font-size: clamp(11px, min(3.5cqw, 2.05cqh), 15.5px);
   user-select: text;
 }
+.desktop .desk-profile .widget {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.4em;
+  background: #141c2cf2;
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    0 0.7em 1.6em #0005;
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    translate 0.2s,
+    box-shadow 0.2s;
+}
+.desktop .desk-profile :is(a, button).widget:hover {
+  translate: 0 -2px;
+}
+.desktop .desk-profile .widget:focus-visible {
+  outline: 2px solid #ffd35c;
+  outline-offset: 2px;
+}
+.desktop .desk-profile .who {
+  grid-column: 1 / -1;
+  padding: 1.2em 1.4em 1.3em;
+  background: linear-gradient(150deg, #2774ae, #123a66 55%, #0d1d36);
+  user-select: text;
+}
+.desk-profile p {
+  margin-top: 0.55em;
+  font-size: 0.95em;
+  line-height: 1.5;
+  color: #dce7f5;
+}
+.desk-profile .studies {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd35c;
+}
 .desktop .desk-profile h2 {
+  margin-top: 0.1em;
   font:
-    500 clamp(38px, 3.4vw, 54px) / 1 'Cormorant Garamond Variable',
+    600 2.8em / 1.05 'Cormorant Garamond Variable',
     Georgia,
     serif;
   letter-spacing: -0.02em;
-  color: #f7f4ee;
+  color: #fff;
 }
-.desk-profile p {
-  margin-top: 1.15em;
-  font-size: clamp(14.5px, 1.08vw, 16.5px);
-  line-height: 1.72;
-  color: #c3cbd8;
+/* The picture widgets: a label along the foot. */
+.desk-profile :is(.sport, .outdoors, .sites) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 0.9em 1.1em;
+  font-size: 1em;
+  cursor: pointer;
 }
-.desk-profile .studies {
-  margin: 10px 0 clamp(22px, 3.4dvh, 34px);
-  font-size: 14px;
-  font-weight: 550;
-  line-height: 1.4;
-  color: #8bb8e8;
+.desk-profile :is(.sport, .outdoors, .sites) > :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.desk-profile .widget > :is(span, small) {
+  position: relative;
+  text-shadow: 0 1px 6px #000c;
+}
+.desk-profile .widget > span {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.desk-profile .widget > small {
+  margin-top: 0.15em;
+  font-size: 0.75em;
+  color: #ffffffb3;
+}
+.desk-profile :is(.sport, .outdoors, .sites):after {
+  content: '';
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent, #000c);
+}
+.desk-profile :is(.sport, .outdoors, .sites) > :is(span, small) {
+  z-index: 1;
+}
+.desktop .desk-profile .sport {
+  background: linear-gradient(160deg, #1d428a, #10264f);
+}
+.desktop .desk-profile .sport[data-football] {
+  background: linear-gradient(160deg, #1f6b43, #0f3522);
+}
+/* The team's mark, whole, above its label. */
+.desk-profile .sport > img.logo {
+  object-fit: contain;
+}
+.desk-profile .sport > .logo {
+  inset: 0.6em 0 4.4em;
+  height: calc(100% - 5em);
+}
+.desktop .desk-profile .sites {
+  grid-column: 1 / -1;
+}
+.desk-profile .sites > img {
+  object-position: center 40%;
+  animation: shot 10s infinite both;
+}
+@keyframes shot {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 .desktop .desk-profile h3 {
-  margin-top: clamp(24px, 3.6dvh, 36px);
-  padding-top: clamp(20px, 3dvh, 30px);
-  border-top: 1px solid #ffffff1c;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #8bb8e8;
+  grid-column: 1 / -1;
+  margin: 0.2em 0 -0.15em 0.4em;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px #000c;
+  color: #dbe7f7;
 }
-.desk-profile dl > div {
-  padding: 14px 0;
+.desk-profile .skills {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
 }
-.desk-profile dl > div + div {
-  border-top: 1px solid #ffffff12;
+.skills > div {
+  display: contents;
 }
-.desk-profile dl > :last-child {
-  padding-bottom: 0;
+.skills dt {
+  grid-row: 1;
+  display: grid;
 }
-.desk-profile dt {
-  font-size: clamp(14.5px, 1.08vw, 16.5px);
-  font-weight: 600;
-  line-height: 1.5;
-  color: #eef2f8;
+.desktop .desk-profile .skills button {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 5.8em;
+  padding: 0.7em 0.9em;
+  font-size: 1em;
+  cursor: pointer;
 }
+.skills img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A shade under the word, so that it reads on any photograph. */
+.skills button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(#0000 20%, #000000d9);
+}
+.skills button span {
+  position: relative;
+  z-index: 1;
+  font-size: 1.15em;
+  font-weight: 800;
+  text-shadow: 0 1px 6px #000;
+}
+.skills [aria-pressed='true'] span {
+  color: #ffd35c;
+}
+.skills [aria-pressed='true']:after {
+  box-shadow: inset 0 0 0 3px #ffd35c;
+}
+/* The three descriptions share one place, which is as tall as the longest. */
 .desk-profile dd {
-  margin-top: 2px;
-  text-wrap: pretty;
-  font-size: 14px;
-  line-height: 1.55;
-  color: #aab5c5;
+  grid-area: 2 / 1 / auto / -1;
+  visibility: hidden;
+  padding: 0.85em 1.1em;
+  border-radius: 1.2em;
+  background: #141c2cf2;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  font-size: 0.9em;
+  line-height: 1.45;
+  color: #b9c5d8;
+}
+.desk-profile dd strong {
+  display: block;
+  color: #fff;
+}
+.skills [data-chosen] dd {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-profile .sites > img + img,
+  .desk-profile .sites > img {
+    animation: none;
+  }
+}
+
+/* Over the whole picture, with its hint in the corner. */
+.desktop .project .enlarge {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 10px;
+  border-radius: inherit;
+  background: none;
+  cursor: zoom-in;
+}
+.enlarge span {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #0b111cd9;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.desktop .lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 56px 16px 16px;
+  border: 0;
+  background: #05080ef2;
+  cursor: zoom-out;
+}
+.desktop .lightbox[open] {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+}
+.desktop .lightbox button {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: auto;
+  padding: 7px 16px;
+  border-radius: 8px;
+  background: #ffffff1f;
+  color: #fff;
+  font-weight: 600;
 }
 
 .taskbar {
@@ -675,46 +891,7 @@
   }
   .desk-profile {
     top: calc(var(--head) + 146px);
-    max-height: calc(100% - var(--head) - var(--bar) - 160px);
-  }
-}
-/* Short laptop screens show the whole profile as well. */
-@media (max-height: 820px) {
-  .desk-profile > div {
-    padding-block: 22px 18px;
-  }
-  .desk-profile p {
-    margin-top: 0.85em;
-    line-height: 1.6;
-  }
-  .desk-profile .studies {
-    margin: 6px 0 16px;
-  }
-  .desktop .desk-profile h3 {
-    margin-top: 18px;
-    padding-top: 16px;
-  }
-  .desk-profile dl > div {
-    padding-block: 8px;
-  }
-  .desk-profile dd {
-    line-height: 1.45;
-  }
-}
-@media (max-height: 690px) {
-  .desk-profile > div {
-    padding-block: 18px 14px;
-  }
-  .desk-profile p {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .desk-profile .studies {
-    margin: 4px 0 12px;
-  }
-  .desktop .desk-profile h3 {
-    margin-top: 14px;
-    padding-top: 12px;
+    height: calc(100% - var(--head) - var(--bar) - 160px);
   }
 }
 @media (max-height: 509px) {
